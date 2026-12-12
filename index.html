@@ -60,7 +60,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #pv{width:48px;height:60px}
 @media (orientation:portrait){#menu .pn{gap:12px;padding:6px 0;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
 @media (max-height:450px){#menu .pn{gap:4px;padding:0}#pv{width:40px;height:50px}#ph{display:none}.tgi small{display:none}#menu #go{padding:6px 22px}}
-#menu #snb{padding:7px 9px}#icG{width:24px;display:block}#sg{display:flex;flex-direction:column;gap:6px;width:min(32em,100%);text-align:left;font-size:.85em}#sg h2{margin:8px 0 2px;font-size:1em;color:var(--yel);text-align:center}.sr{display:grid;grid-template-columns:10em 1fr;gap:8px;align-items:center}.sr small{opacity:.6}.sr input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#00e5ff}.sr select{font-size:16px;font-family:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:4px}
+#menu #snb{padding:7px 9px}#icG{width:24px;display:block}#tg2{margin-top:6px}#sg{display:flex;flex-direction:column;gap:6px;width:min(32em,100%);text-align:left;font-size:.85em}#sg h2{margin:8px 0 2px;font-size:1em;color:var(--yel);text-align:center}.sr{display:grid;grid-template-columns:10em 1fr;gap:8px;align-items:center}.sr small{opacity:.6}.sr input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#00e5ff}.sr select{font-size:16px;font-family:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:4px}
 .ic{width:33px;height:auto;image-rendering:pixelated;flex:none}#icF{width:36px}#icB{width:30px}#icO{width:30px}#tg p.mi{filter:none}.ic.mi{filter:drop-shadow(0 0 3px #00e5ff)}
 /* iOS zooms the page when a focused input has a font size under 16px */
 #menu #nm{font-size:16px;width:14.5em;max-width:calc(100vw - 120px)}
@@ -79,20 +79,20 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row" id="tg">
 <div class="tgi"><div class="row"><canvas class="ic mi" id="icM" width="10" height="10" role="img" aria-label="Music"></canvas><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div></div><small>Music</small></div>
 <div class="tgi"><div class="row"><canvas class="ic" id="icF" width="12" height="10" role="img" aria-label="Fast"></canvas><div class="row" id="fs"><button data-f="on" aria-pressed="false">Off</button></div></div><small>Fast</small></div>
-<div class="tgi"><div class="row"><canvas class="ic" id="icB" width="9" height="10" role="img" aria-label="Overkill"></canvas><div class="row" id="bl"><button data-b="on" aria-pressed="false">Off</button></div></div><small>Overkill</small></div>
-<div class="tgi"><div class="row"><button id="snb" title="Sound settings" aria-label="Sound settings"><canvas class="ic" id="icG" width="9" height="8"></canvas></button></div><small>Sound</small></div>
+<div class="tgi"><div class="row"><button id="snb" title="Settings" aria-label="Settings"><canvas class="ic" id="icG" width="9" height="8"></canvas></button></div><small>Settings</small></div>
 
 </div>
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.46</div>
+<p id="err"></p><div id="ver">v0.47</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
 <p id="rgx"></p><div class="row"><button class="go hide" id="rgnx">Next</button><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
-<div id="sn" class="ov hide"><h1>SOUND SETTINGS</h1><div id="sg"></div>
+<div id="sn" class="ov hide"><h1>SETTINGS</h1><div id="sg"></div>
 <div class="row"><button id="sv">Hear voice</button><button id="st">Hear tone</button></div>
+<div id="tg2"><div class="tgi"><div class="row"><canvas class="ic" id="icB" width="9" height="10" role="img" aria-label="Overkill"></canvas><div class="row" id="bl"><button data-b="on" aria-pressed="false">Off</button></div></div><small>Overkill</small></div></div>
 <div class="row"><button id="sr">Reset</button><button class="go" id="sd">Done</button></div></div>
 <div id="how" class="ov hide"><h1>HOW TO PLAY</h1>
 <div id="hw"><p>Hum, sing, or yodel the notes prompted to help your runner clear the barriers.</p>
