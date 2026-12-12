@@ -51,7 +51,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #tg button:not(.on){opacity:.55}
 .hop{animation:hop .25s}@keyframes hop{50%{transform:translateY(-8px) scale(1.06)}}
 #menu .pn{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:100%}
-#vh{font-size:.8em;margin:0;text-align:center}#vh,#vh #rgb{opacity:1}#menu #rgb{background:none;border:0;font-style:italic;opacity:.85;text-decoration:underline;padding:2px 4px;font-size:1em;font-family:inherit;color:inherit;display:inline;min-height:0}
+#vh,.lbl{font-size:.8em;margin:0;text-align:center}#vh,#vh #rgb{opacity:1}#menu #rgb{background:none;border:0;font-style:italic;opacity:.85;text-decoration:underline;padding:2px 4px;font-size:1em;font-family:inherit;color:inherit;display:inline;min-height:0}
 #nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;align-items:center}#ph{font-size:.65em;opacity:.65;text-align:center}
 .tgi{display:flex;flex-direction:column;align-items:center;gap:2px}.tgi small{font-size:.6em;opacity:.65}
 #tg{gap:8px}#tg p.mi{filter:brightness(2.2) saturate(1.6) drop-shadow(0 0 3px #3ff)}
@@ -59,7 +59,8 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}#menu #go{font-size:1.3em;padding:10px 30px}#menu #lbb{font-size:.85em}
 #pv{width:48px;height:60px}
 @media (orientation:portrait){#menu .pn{gap:12px;padding:6px 0;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
-@media (max-height:450px){#menu .pn{gap:4px;padding:0}#pv{width:40px;height:50px}#ph{display:none}.tgi small{display:none}#menu #go{padding:6px 22px}}
+@media (max-height:760px) and (orientation:portrait){#menu .pn{gap:6px}#menu h1{margin:0 0 2px;font-size:1.5em}#pv{width:38px;height:48px}#menu #go{padding:10px 30px}#menu button{padding:6px 10px}#bs{margin:0}}
+@media (max-height:450px){#menu .pn{gap:4px;padding:0}#pv{width:40px;height:50px}#ph{font-size:.55em}.tgi small{display:none}#menu #go{padding:6px 22px}}
 #menu #snb{padding:7px 9px}#icG{width:24px;display:block}#tg2{margin-top:6px}#sg{display:flex;flex-direction:column;gap:6px;width:min(32em,100%);text-align:left;font-size:.85em}#sg h2{margin:8px 0 2px;font-size:1em;color:var(--yel);text-align:center}.sr{display:grid;grid-template-columns:10em 1fr;gap:8px;align-items:center}.sr small{opacity:.6}.sr input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#00e5ff}.sr select{font-size:16px;font-family:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:4px}
 .ic{width:33px;height:auto;image-rendering:pixelated;flex:none}#icF{width:36px}#icB{width:30px}#icO{width:30px}#tg p.mi{filter:none}.ic.mi{filter:drop-shadow(0 0 3px #00e5ff)}
 /* iOS zooms the page when a focused input has a font size under 16px */
@@ -71,10 +72,9 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="menu" class="ov">
 <h1>VOX RUNNER</h1>
 <div class="pn">
-<p id="vh">Pick your vocal range. <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
+<p id="vh">What's your vocal range? <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
-<div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
-<small id="ph">tap your runner to change the look</small>
+<p class="lbl">Difficulty</p>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <div class="row" id="tg">
 <div class="tgi"><div class="row"><canvas class="ic mi" id="icM" width="10" height="10" role="img" aria-label="Music"></canvas><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div></div><small>Music</small></div>
@@ -84,8 +84,11 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </div>
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
+<p class="lbl" id="ol">Optional - Character/Name (Leaderboard)</p>
+<div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
+<small id="ph">tap to reroll</small>
 </div>
-<p id="err"></p><div id="ver">v0.47</div>
+<p id="err"></p><div id="ver">v0.48</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -807,8 +810,7 @@ function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRow
 {const hx=(h,sa,l)=>{sa/=100;l/=100;const k=n=>(n+h/30)%12,a=sa*Math.min(l,1-l),f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))))).toString(16).padStart(2,'0');return '#'+f(0)+f(8)+f(4)},pk=a=>a[Math.random()*a.length|0],r=(a,b)=>a+Math.random()*(b-a);
   const SKIN=['#ffdcb8','#f2c9a0','#e0ac7e','#c68642','#a0693a','#8d5524','#5c3a21'],HAIR=['#1c1c1c','#3b2414','#5a3318','#c8a23a','#e05a2a','#ffb347','#9a9a9a','#ff2e97','#00e5ff','#7cffb2','#b980ff'];
   const rnd=()=>{CH.s=pk(SKIN);CH.h=pk(HAIR);CH.b=hx(r(0,360),r(45,95),r(35,65));CH.p=hx(r(0,360),r(20,80),r(15,45));CH.w=hx(r(0,360),r(60,100),r(45,75));applyCH();pvDraw()};
-  try{if(localStorage.getItem('pr.seen'))$('ph').remove()}catch(e){}
-  $('pv').addEventListener('click',()=>{rnd();try{localStorage.setItem('pr.seen','1')}catch(e){}if($('ph'))$('ph').remove();const c=$('pv');c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop')});
+  $('pv').addEventListener('click',()=>{rnd();try{localStorage.setItem('pr.seen','1')}catch(e){}const c=$('pv');c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop')});
   pvDraw()}
 sel('vc','v','voice');
 addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
