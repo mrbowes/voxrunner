@@ -52,7 +52,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .hop{animation:hop .25s}@keyframes hop{50%{transform:translateY(-8px) scale(1.06)}}
 #menu .pn{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:100%}
 #vh,.lbl{font-size:.8em;margin:0;text-align:center}#vh,#vh #rgb{opacity:1}#menu #rgb{background:none;border:0;font-style:italic;opacity:.85;text-decoration:underline;padding:2px 4px;font-size:1em;font-family:inherit;color:inherit;display:inline;min-height:0}
-#nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;align-items:center}#ph{font-size:.65em;opacity:.65;text-align:center}
+#nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;align-items:center}#ph{font-size:.65em;opacity:.65;text-align:center}.pvc{position:relative}#ph{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;margin-top:3px}#nr{margin-bottom:16px}#menu #lbb{font-size:.85em}
 .tgi{display:flex;flex-direction:column;align-items:center;gap:2px}.tgi small{font-size:.6em;opacity:.65}
 #tg{gap:8px}#tg p.mi{filter:brightness(2.2) saturate(1.6) drop-shadow(0 0 3px #3ff)}
 #bs{white-space:pre-line;text-align:center;line-height:1.5}
@@ -60,7 +60,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #pv{width:48px;height:60px}
 @media (orientation:portrait){#menu .pn{gap:12px;padding:6px 0;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
 @media (max-height:760px) and (orientation:portrait){#menu .pn{gap:6px}#menu h1{margin:0 0 2px;font-size:1.5em}#pv{width:38px;height:48px}#menu #go{padding:10px 30px}#menu button{padding:6px 10px}#bs{margin:0}}
-@media (max-height:450px){#menu .pn{gap:4px;padding:0}#pv{width:40px;height:50px}#ph{font-size:.55em}.tgi small{display:none}#menu #go{padding:6px 22px}}
+@media (max-height:450px){#menu .pn{gap:4px;padding:0}#nr{margin-bottom:10px}#pv{width:40px;height:50px}#ph{font-size:.55em}.tgi small{display:none}#menu #go{padding:6px 22px}}
 #menu #snb{padding:7px 9px}#icG{width:24px;display:block}#tg2{margin-top:6px}#sg{display:flex;flex-direction:column;gap:6px;width:min(32em,100%);text-align:left;font-size:.85em}#sg h2{margin:8px 0 2px;font-size:1em;color:var(--yel);text-align:center}.sr{display:grid;grid-template-columns:10em 1fr;gap:8px;align-items:center}.sr small{opacity:.6}.sr input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#00e5ff}.sr select{font-size:16px;font-family:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:4px}
 .ic{width:33px;height:auto;image-rendering:pixelated;flex:none}#icF{width:36px}#icB{width:30px}#icO{width:30px}#tg p.mi{filter:none}.ic.mi{filter:drop-shadow(0 0 3px #00e5ff)}
 /* iOS zooms the page when a focused input has a font size under 16px */
@@ -82,13 +82,13 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="tgi"><div class="row"><button id="snb" title="Settings" aria-label="Settings"><canvas class="ic" id="icG" width="9" height="8"></canvas></button></div><small>Settings</small></div>
 
 </div>
-<p id="bs"></p>
-<div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
+<div id="act"><button class="go" id="go">Start</button></div>
 <p class="lbl" id="ol">Optional - Character/Name (Leaderboard)</p>
-<div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
-<small id="ph">tap to reroll</small>
+<div class="row" id="nr"><div class="pvc"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><small id="ph">tap to reroll</small></div><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
+<p id="bs"></p>
+<div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.48</div>
+<p id="err"></p><div id="ver">v0.49</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
