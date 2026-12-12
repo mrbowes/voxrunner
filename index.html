@@ -74,6 +74,8 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="pn">
 <p id="vh">What's your vocal range? <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
+<p class="lbl" id="ol">Character &amp; Name<br>(optional for leaderboard)</p>
+<div class="row" id="nr"><div class="pvc"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><small id="ph">tap to reroll</small></div><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
 <p class="lbl">Difficulty</p>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <div class="row" id="tg">
@@ -83,12 +85,10 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 
 </div>
 <div id="act"><button class="go" id="go">Start</button></div>
-<p class="lbl" id="ol">Character &amp; Name<br>(optional for leaderboard)</p>
-<div class="row" id="nr"><div class="pvc"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><small id="ph">tap to reroll</small></div><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.52</div>
+<p id="err"></p><div id="ver">v0.53</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
