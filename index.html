@@ -61,7 +61,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (orientation:portrait){#menu .pn{gap:12px;padding:6px 0;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
 @media (max-height:760px) and (orientation:portrait){#menu .pn{gap:5px}#nr{margin-bottom:12px}#menu h1{margin:0 0 2px;font-size:1.5em}#pv{width:38px;height:48px}#menu #go{padding:10px 30px}#menu button{padding:6px 10px}#bs{margin:0}}
 @media (max-height:450px){#menu .pn{gap:4px;padding:0}#nr{margin-bottom:8px}#bs{line-height:1.2}#ol{display:none}#pv{width:40px;height:50px}#ph{font-size:.55em}.tgi small{display:none}#menu #go{padding:6px 22px}}
-#menu #snb{padding:7px 9px}#icG{width:24px;display:block}#tg2{margin-top:6px}#sg{display:flex;flex-direction:column;gap:6px;width:min(32em,100%);text-align:left;font-size:.85em}#sg h2{margin:8px 0 2px;font-size:1em;color:var(--yel);text-align:center}.sr{display:grid;grid-template-columns:10em 1fr;gap:8px;align-items:center}.sr small{opacity:.6}.sr input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#00e5ff}.sr select{font-size:16px;font-family:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:4px}
+#menu #snb{padding:7px 9px}#icG{width:24px;display:block}#tg2{margin-top:6px}#sg{display:flex;flex-direction:column;gap:6px;width:min(32em,100%);box-sizing:border-box;padding:0 4px;text-align:left;font-size:.78em}#sg h2{margin:8px 0 2px;font-size:1em;color:var(--yel);text-align:center}.sr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;align-items:center}.sr span{overflow-wrap:anywhere}.sr small{opacity:.6}.sr input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#00e5ff}.sr select{width:100%;min-width:0;box-sizing:border-box;font-size:16px;font-family:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:4px}
 .ic{width:33px;height:auto;image-rendering:pixelated;flex:none}#icF{width:36px}#icB{width:30px}#icO{width:30px}#tg p.mi{filter:none}.ic.mi{filter:drop-shadow(0 0 3px #00e5ff)}
 /* iOS zooms the page when a focused input has a font size under 16px */
 #menu #nm{font-size:16px;width:14.5em;max-width:calc(100vw - 120px)}
@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.53</div>
+<p id="err"></p><div id="ver">v0.55</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -188,7 +188,7 @@ function tone(f,d,type,v){
 }
 const DEG=['do','re','mi','fa','sol','la','ti'];
 const VOW={o:[500,880,2600],e:[560,1850,2600],i:[300,2250,3000],a:[800,1250,2600]},SYL={do:'d,o',re:'r,e',mi:'m,i',fa:'f,a',sol:'s,o,l',la:'l,a',ti:'t,i'},LOC={d:[250,1700],r:[420,1300],m:[250,1000],l:[380,1050]},VK=5.5;
-const SDEF={vib:.5,bri:.5,brt:.12,con:.6,shp:0,cho:.5,rev:.3,vol:.5,inst:'triangle',tvol:.5};
+const SDEF={vib:.2,bri:.05,brt:.1,con:0,shp:-.5,cho:.05,rev:.1,vol:.35,inst:'triangle',tvol:.5};
 const SND=Object.assign({},SDEF,(()=>{try{return JSON.parse(localStorage.getItem('pr.snd'))||{}}catch(e){return{}}})());
 function sndSave(){try{localStorage.setItem('pr.snd',JSON.stringify(SND))}catch(e){}}
 /* formant "robot opera singer": detuned sawtooth voices + vibrato (+breath) through vowel formant filters,
