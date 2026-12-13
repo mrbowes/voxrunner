@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.57</div>
+<p id="err"></p><div id="ver">v0.58</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -190,7 +190,7 @@ const DEG=['do','re','mi','fa','sol','la','ti'];
 const VOW={o:[500,880,2600],e:[560,1850,2600],i:[300,2250,3000],a:[800,1250,2600]},SYL={do:'d,o',re:'r,e',mi:'m,i',fa:'f,a',sol:'s,o,l',la:'l,a',ti:'t,i'},LOC={d:[250,1700],r:[420,1300],m:[250,1000],l:[380,1050]},VK=5.5;
 const SDEF={vib:.2,bri:.05,brt:.1,con:0,shp:-.5,cho:.05,rev:.1,vol:.35,inst:'triangle',tvol:.5};
 const SND=Object.assign({},SDEF,(()=>{try{return JSON.parse(localStorage.getItem('pr.snd'))||{}}catch(e){return{}}})());
-SND.con=0;SND.brt=.1;/* fixed, no longer adjustable */
+SND.con=0;SND.brt=.1;SND.bri=.05;/* fixed, no longer adjustable */
 function sndSave(){try{localStorage.setItem('pr.snd',JSON.stringify(SND))}catch(e){}}
 /* formant "robot opera singer": detuned sawtooth voices + vibrato (+breath) through vowel formant filters,
    consonant noise/glides, optional hall reverb. Every parameter is adjustable in the Sound panel. */
@@ -874,7 +874,7 @@ async function rgStart(){
 }
 /* Sound panel */
 (function(){
-  const SL=[['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['bri','Brightness'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};
+  const SL=[['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};
   SL.forEach(r=>{
     if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi Voices'],['off','Tones']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
       const h=document.createElement('h2');h.textContent='Sound Style';box.appendChild(h);box.appendChild(w);return}
