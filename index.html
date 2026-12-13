@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.55</div>
+<p id="err"></p><div id="ver">v0.56</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -800,9 +800,11 @@ function draw(t){
 }
 /* ui */
 function sel(id,attr,key){
-  const g=$(id);g.querySelectorAll('button').forEach(b=>{
+  const g=$(id),sv=lsGet('pr.'+key);
+  if(sv&&[...g.querySelectorAll('button')].some(b=>b.dataset[attr]===sv))S[key]=sv;
+  g.querySelectorAll('button').forEach(b=>{
     const upd=()=>g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset[attr]===S[key]));
-    b.onclick=()=>{S[key]=b.dataset[attr];upd()};upd()});
+    b.onclick=()=>{S[key]=b.dataset[attr];lsSet('pr.'+key,S[key]);upd()};upd()});
 }
 const chCode=()=>'hsbpw'.split('').map(k=>CH[k].slice(1)).join('').toLowerCase();
 function avatar(code){const c=document.createElement('canvas');c.width=12;c.height=15;const x=c.getContext('2d'),P={},d=[CH_DEF.h,CH_DEF.s,CH_DEF.b,CH_DEF.p,CH_DEF.w];'hsbpw'.split('').forEach((k,i)=>P[k]=/^[0-9a-f]{30}$/.test(code||'')?'#'+code.slice(i*6,i*6+6):d[i]);TOP.concat(LEGA).forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=P[r[i]];if(k){x.fillStyle=k;x.fillRect(i+1,j+1,1,1)}}});return c}
@@ -813,7 +815,7 @@ function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRow
   $('pv').addEventListener('click',()=>{rnd();try{localStorage.setItem('pr.seen','1')}catch(e){}const c=$('pv');c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop')});
   pvDraw()}
 sel('vc','v','voice');
-addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
+addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';lsSet('pr.music',S.music);updBest();
   document.querySelectorAll('#mu button').forEach(x=>{x.classList.toggle('on',S.music==='on');x.setAttribute('aria-pressed',S.music==='on');x.textContent=S.music==='on'?'On':'Off'});
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
 
@@ -825,7 +827,7 @@ const ICONS={
  icB:{c:{'r':'#e0102a','w':'#ff9aa8','d':'#8a0b14'},r:['....r....','....r....','...rrr...','...rrr...','..rrrrr..','.rrwrrrr.','.rwrrrrr.','.rrrrrrd.','..rrrrd..','...ddd...']}
 };
 for(const id in ICONS){const c=$(id),x=c.getContext('2d'),I=ICONS[id];I.r.forEach((row,j)=>{for(let i=0;i<row.length;i++){const k=I.c[row[i]];if(k){x.fillStyle=k;x.fillRect(i,j,1,1)}}})}
-function tog(id,key){const b=$(id).querySelector('button'),upd=()=>{b.classList.toggle('on',S[key]==='on');b.setAttribute('aria-pressed',S[key]==='on');b.textContent=S[key]==='on'?'On':'Off'};b.onclick=()=>{S[key]=S[key]==='on'?'off':'on';upd()};upd()}
+function tog(id,key){const sv=lsGet('pr.'+key);if(sv==='on'||sv==='off')S[key]=sv;const b=$(id).querySelector('button'),upd=()=>{b.classList.toggle('on',S[key]==='on');b.setAttribute('aria-pressed',S[key]==='on');b.textContent=S[key]==='on'?'On':'Off'};b.onclick=()=>{S[key]=S[key]==='on'?'off':'on';lsSet('pr.'+key,S[key]);upd()};upd()}
 sel('df','d','diff');tog('mu','music');tog('bl','bloody');tog('fs','fast');
 $('fs').addEventListener('click',()=>{try{localStorage.setItem('pr.fast',S.fast)}catch(e){}updBest()});
 $('nm').value=lsGet('pr.name')||'';$('nm').addEventListener('input',()=>{lsSet('pr.name',$('nm').value);updBest()});
