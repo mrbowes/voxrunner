@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.61</div>
+<p id="err"></p><div id="ver">v0.62</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -115,7 +115,8 @@ const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
 const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.sing')==='tone'?'off':'on'}catch(e){return'on'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf,OUT,REV;
-S.style=(()=>{try{return localStorage.getItem('pr.style')==='lanes'?'lanes':'classic'}catch(e){return'classic'}})();
+const STY={lanes:'Ziplines',stones:'Stepping Stones',flap:'Flappy Windows'},isLoc=id=>/-(lanes|stones|flap)(-fast)?$/.test(id);
+S.style=(()=>{try{const v=localStorage.getItem('pr.style');return STY[v]?v:'classic'}catch(e){return'classic'}})();
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
 const nn=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
@@ -309,9 +310,10 @@ function build(){
     bs.push({t:t0+i*sp,sq,sem:sq.map(semisOf),k,kind:Math.floor(Math.random()*3),cleared:false,w:k>0?14:22});
   }
   S.lv={pc,mode,root,bs,mel,theme:th,end:t0+(n-1)*sp+2};
-  if(S.style==='lanes'&&!mel)buildLanes(S.lv,D,L,V);
+  if(S.style!=='classic'&&!mel)buildLanes(S.lv,D,L,V);
 }
-/* ZIPLINES prototype: cables = notes; hop to the open line of each gate by singing its note */
+/* LANE styles (prototypes): Ziplines, Stepping Stones, Flappy Windows. Every gate has one target note = one lane height */
+const DC=['#ff2e97','#ffb347','#ffd319','#9bff6a','#3df2e0','#5aa0ff','#b980ff'];
 function buildLanes(lv,D,L,V){
   const {mode,root}=lv,sm=k=>SC[mode][((k%7)+7)%7]+12*Math.floor(k/7);
   const base={easy:[0,2,4],medium:[0,1,2,3,4],hard:[0,1,2,3,4,5,6,7]}[S.diff],extra={easy:[5,7],medium:[5,7],hard:[-2,-1]}[S.diff];
@@ -326,15 +328,15 @@ function buildLanes(lv,D,L,V){
     const li=c[Math.floor(Math.random()*c.length)];prev=li;
     bs.push({t:t0+i*sp,lane:li,sem:[ls[li]],sq:[steps[li]],k:steps[li],kind:0,cleared:false,w:14,at:null,pr:false});
   }
-  const smin=ls[0],smax=ls[ls.length-1],yb=126,span=Math.min(yb-42,9*(smax-smin)),k=smax>smin?span/(smax-smin):0;
-  Object.assign(lv,{bs,lanes:ls,steps,start,smin,yb,ky:k,ly:ls.map(s=>yb-(s-smin)*k),end:t0+(n-1)*sp+2});
+  const smin=ls[0],smax=ls[ls.length-1],yb=GY-10,span=Math.min(yb-44,13*(smax-smin)),k=smax>smin?span/(smax-smin):0;
+  Object.assign(lv,{bs,lanes:ls,steps,start,smin,yb,ky:k,ly:ls.map(s=>yb-(s-smin)*k),col:steps.map(q=>DC[((q%7)+7)%7]),sty:S.style,half:Math.max(7,{easy:1.3,medium:1,hard:.8}[S.diff]*k),end:t0+(n-1)*sp+2});
 }
 function begin(keep){CEL.on=false;
   stopMusic();
   if(!keep)build();
   S.lv.bs.forEach(b=>b.cleared=false);
   goreClear();S.base=S.score;S.retries=0;S.lvScore=0;S.score=S.base;S.pop=null;
-  MU.i=0;if(S.lv.lanes){S.lane=S.lv.start;S.ly=S.lv.ly[S.lane];S.hl=-2;S.miss=0;S.dropT=0;S.hop=0;S.hold=0}
+  MU.i=0;if(S.lv.lanes){S.lane=S.lv.start;S.ly=S.fy=S.lv.ly[S.lane];S.fv=0;S.hl=-2;S.miss=0;S.dropT=0;S.hop=0;S.hold=0}
   Object.assign(S,{state:'root',ps:performance.now()/1000,tRun:0,scroll:0,hold:0,jy:0,cn:4,fail:null,ph:'cruise',cb:null,si:0,ci:-1,st:0,pt:0,tl:9});
   $('menu').classList.add('hide');$('msg').classList.add('hide');
   vnote(0,2,'triangle',.35);
@@ -345,7 +347,7 @@ function fail(b){
   tone(220,.25,'sawtooth',.2);setTimeout(()=>tone(165,.4,'sawtooth',.2),200);
   const L=S.lv,id=bid(),bb=best(id),isNew=S.score>bb.score;
   if(isNew)lsSet(bestKey(id),JSON.stringify({score:S.score,level:S.level}));
-  const what=L.lanes?'The open line was '+(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName()+'. Sing a line\'s note to hop onto it.':L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
+  const tg=L.lanes?(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName():'',what=L.lanes?(L.sty==='flap'?'The gap was at '+tg+'. Sing higher or lower to fly through it.':L.sty==='stones'?'The next stone was '+tg+'. Sing its note to hop onto it.':'The open line was '+tg+'. Sing a line\'s note to hop onto it.'):L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
     :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName()+'.';
   const card=()=>{showMsg('Bummer, try again?',what+' Final score '+S.score+', level '+S.level+(isNew?'. New high score!':' (best '+bb.score+').'),'Try again');
     $('msg').classList.toggle('gore',S.bloody==='on');$('mx').textContent='';if(S.score>0)postScore(id)};
@@ -364,8 +366,8 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=
 const bestKey=b=>'pr.best.'+b+'.'+playerName().toLowerCase();
 const mine={};
 const best=b=>{let l;try{l=JSON.parse(lsGet(bestKey(b)))||{score:0,level:0}}catch(e){l={score:0,level:0}}const o=mine[b+'.'+playerName().toLowerCase()];return o&&o.score>l.score?o:l};
-const bid=()=>S.diff+'-'+(S.lv&&S.lv.mel?'music':S.lv&&S.lv.lanes?'lanes':'solo')+(S.fast==='on'?'-fast':'');
-const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':S.style==='lanes'?'lanes':'solo')+(S.fast==='on'?'-fast':'');
+const bid=()=>S.diff+'-'+(S.lv&&S.lv.mel?'music':S.lv&&S.lv.lanes?S.lv.sty:'solo')+(S.fast==='on'?'-fast':'');
+const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':S.style!=='classic'?S.style:'solo')+(S.fast==='on'?'-fast':'');
 const sync=()=>{S.score=S.base+S.lvScore};
 function award(b,frac){
   const i=S.lv.bs.indexOf(b),mult=1+.1*Math.min(i,5);
@@ -375,7 +377,7 @@ function award(b,frac){
 const playerName=()=>($('nm').value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,12))||'Player';
 const lead={};
 function updBest(){
-  const id=menuBid(),nk=id+'.'+playerName().toLowerCase(),ok=window.LB&&LB.ok&&!id.includes('-lanes'),b=best(id),l=lead[id],now=Date.now();
+  const id=menuBid(),nk=id+'.'+playerName().toLowerCase(),ok=window.LB&&LB.ok&&!isLoc(id),b=best(id),l=lead[id],now=Date.now();
   $('bs').textContent='Your best: '+b.score+(ok?'\nHigh score: '+(l&&l.row?l.row.score+' ('+l.row.name+')':'none yet'):'');
   if(!ok)return;
   if(!l||now-l.t>30000){lead[id]={t:now,row:l&&l.row};LB.top(id).then(r=>{lead[id]={t:Date.now(),row:r[0]||null};if(menuBid()===id)updBest()}).catch(()=>{})}
@@ -384,7 +386,7 @@ function updBest(){
 }
 
 async function postScore(id){
-  const el=$('mx');if(id.includes('-lanes')){el.textContent='Ziplines is a prototype: scores stay on this device.';return}
+  const el=$('mx');if(isLoc(id)){el.textContent=STY[id.split('-')[1]]+' is a prototype: scores stay on this device.';return}
   if(!window.LB||!LB.ok){el.textContent='';return}
   el.textContent='Posting to the leaderboard...';
   try{const r=await LB.submit(id,playerName(),S.score,S.level,chCode(),S.voice);el.textContent=r==='skip'?'Your online best is already higher.':'Posted to the leaderboard.'}
@@ -392,7 +394,7 @@ async function postScore(id){
 }
 async function showBoard(id){
   const [d,m,fs]=id.split('-'),list=$('lbl');$('lb').classList.remove('hide');list.textContent='';
-  if(m==='lanes'){$('lbt').textContent=d[0].toUpperCase()+d.slice(1)+', ziplines'+(fs?', FAST':'');$('lbs').textContent='Ziplines is a prototype. Scores stay on this device for now. Your best: '+best(id).score;return}
+  if(STY[m]){$('lbt').textContent=d[0].toUpperCase()+d.slice(1)+', '+STY[m].toLowerCase()+(fs?', FAST':'');$('lbs').textContent=STY[m]+' is a prototype. Scores stay on this device for now. Your best: '+best(id).score;return}
   $('lbt').textContent=d[0].toUpperCase()+d.slice(1)+', music '+(m==='music'?'on':'off')+(fs?', FAST':'');$('lbs').textContent='';
   if(!window.LB||!LB.ok){$('lbs').textContent='The online leaderboard is not set up yet. Local best: '+best(id).score;return}
   $('lbs').textContent='Loading...';
@@ -410,6 +412,7 @@ async function showBoard(id){
 /* sim */
 function pose(t,dt){
   const L=S.lv;let forced=false,jy=0,cr=false;
+  if(L&&L.lanes&&S.state!=='clear'&&L.sty==='flap'){S.jy=GY-S.fy;S.cr=false;return}
   if(L&&L.lanes&&S.state!=='clear'){const ty=S.lane>=0?L.ly[S.lane]:GY;S.ly+=(ty-S.ly)*Math.min(1,dt*18);const p=Math.min(1,(t-S.hop)/.22);S.jy=GY-S.ly+(S.hop&&p<1?Math.sin(Math.PI*p)*7:0);S.cr=false;return}
   if(S.state==='run'){
     for(const b of L.bs){if(!b.cleared)continue;const tr=S.tRun;
@@ -468,11 +471,26 @@ function runLanes(t,dt){
     if(!g.pr&&g.t-S.tRun<APPL&&S.diff!=='hard'){g.pr=true;vnote(g.sem[0],.5,'triangle',.3)}
     if(S.tRun>=g.t){
       if(S.lane===g.lane){g.cleared=true;award(g,Math.max(0,Math.min(1,(g.t-(g.at==null?g.t:g.at))/APPL)));tone(fq(L.root+19),.12,'square',.1)}
+      else{if(L.sty==='stones')S.lane=-1;fail(g);return}
+    }
+  }else if(S.tRun>L.end)clearLevel();
+}
+/* Flappy Windows: the runner's height follows your pitch; fly through the gap in each wall */
+function runFlap(t,dt){
+  const L=S.lv;S.tRun+=dt;S.scroll+=SPD*dt;
+  if(S.m!=null){const ty=Math.max(L.ly[L.ly.length-1]-6,Math.min(GY,L.yb-(S.m-L.root-L.smin)*L.ky));S.fy+=(ty-S.fy)*Math.min(1,dt*12);S.fv=0}
+  else if(t-S.lastV>.22){S.fv=Math.min(220,(S.fv||0)+420*dt);S.fy=Math.min(GY,S.fy+S.fv*dt)}
+  const g=L.bs.find(b=>!b.cleared);
+  if(g){
+    if(!g.pr&&g.t-S.tRun<APPL&&S.diff!=='hard'){g.pr=true;vnote(g.sem[0],.5,'triangle',.3)}
+    if(S.tRun>=g.t){
+      const d=Math.abs(S.fy-L.ly[g.lane]);
+      if(d<=L.half){g.cleared=true;award(g,1-d/L.half);tone(fq(L.root+19),.12,'square',.1)}
       else{fail(g);return}
     }
   }else if(S.tRun>L.end)clearLevel();
 }
-function run(t,dt){if(S.lv.lanes)return runLanes(t,dt);if(S.lv.mel)return runMel(t,dt);
+function run(t,dt){if(S.lv.lanes)return S.lv.sty==='flap'?runFlap(t,dt):runLanes(t,dt);if(S.lv.mel)return runMel(t,dt);
   const L=S.lv;S.tRun+=dt;S.scroll+=SPD*dt;
   const miss=L.bs.find(b=>!b.cleared&&S.tRun>=b.t);
   if(miss){fail(miss);return}
@@ -748,28 +766,40 @@ function barrier(b,x){
     if(S.lv.mel)pips(b,x+11,bot+4);else txt('v'+ord(b.k),x+11,bot+10,8,b.cleared?'#7cffb2':'#ffd319','center')}
 }
 function laneLab(L,sm){return S.opera==='on'?syl(sm).toUpperCase():NAMES[((L.root+sm)%12+12)%12]}
+function chip(s,cx,y,col,al){const w=s.length*8+4;R(cx-(al==='r'?w:w/2),y-9,w,11,'#050a14ee');R(cx-(al==='r'?w:w/2),y+2,w,1,col);txt(s,al==='r'?cx-2:cx,y,8,col,al==='r'?'right':'center')}
 function drawLanes(t,sc,T){
-  const L=S.lv,top=L.ly[L.ly.length-1];
-  for(let i=0;i<4;i++){const x=wrap(i*110-sc,440)-60;R(x,top-10,3,GY-top+10,'#2c3d5e');R(x-2,top-12,7,3,'#8a9ab5')}
+  const L=S.lv,st=L.sty,g=L.bs.find(b=>!b.cleared);
+  if(st==='stones')return;
   L.ly.forEach((y,i)=>{
-    const root=i===L.start,col=root?'#ff2e97':'#3df2e0';
+    const col=L.col[i],on=i===S.lane||(g&&i===g.lane),lab=laneLab(L,L.lanes[i]),show=S.diff==='easy'||i===L.start;
+    if(st==='flap'){R(0,y-1,7,2,col);if(show)txt(lab,10,y+4,8,col+'cc');return}
+    X.globalAlpha=on?1:.3;
     R(0,y-1,320,1,'#000000aa');R(0,y,320,2,col);R(0,y+2,320,1,'#000000aa');
-    for(let k=0;k<9;k++){const x=wrap(k*40-sc,360)-20;R(x,y-2,2,2,'#ffffffaa')}
-    if(S.diff==='easy'||root){const lb=laneLab(L,L.lanes[i]);R(1,y-13,lb.length*8+4,11,'#050a14dd');txt(lb,3,y-4,8,root?'#ff8fc4':'#9ff7ee')}
+    if(on)for(let k=0;k<9;k++){const x=wrap(k*40-sc,360)-20;R(x,y-2,2,2,'#ffffffaa')}
+    X.globalAlpha=on?1:.6;
+    if(show){R(1,y-13,lab.length*8+4,11,'#050a14dd');txt(lab,3,y-4,8,col)}
+    X.globalAlpha=1;
   });
 }
 function gate(b,x,t){
-  const L=S.lv,cx=x+7,f=Math.floor(t*10);
-  L.ly.forEach((y,i)=>{
-    if(i===b.lane)return;
-    const c=b.cleared?'#39425c':'#ff2e97';
-    R(cx-4,y-9,8,8,c);R(cx-2,y-7,4,4,b.cleared?'#4a5470':'#ffffff');
-    if(!b.cleared&&(f+i)%3===0){R(cx-6,y-5,2,2,'#ffd319');R(cx+4,y-7,2,2,'#ffd319')}
-  });
-  for(let j=0;j<4;j++)R(cx-6+j*3,GY-6-(j%2)*3,3,6+(j%2)*3,b.cleared?'#39425c':'#ff2e97');
-  const y=L.ly[b.lane];
-  if(!b.cleared){R(cx-5,y+1,10,1,'#ffd319');R(cx-5,y-12,10,1,'#ffd31955')}
-  if(S.diff==='easy')txt(laneLab(L,b.sem[0]),cx,y-16,8,b.cleared?'#7cffb2':'#ffd319','center');
+  const L=S.lv,cx=x+7,st=L.sty,y=L.ly[b.lane],col=L.col[b.lane],done=b.cleared,nxt=!done&&b===L.bs.find(q=>!q.cleared),lab=laneLab(L,b.sem[0]),show=!done&&(S.diff==='easy'||(S.diff==='medium'&&nxt));
+  if(st==='flap'){
+    const wy=y-8,half=L.half+3,gt=Math.round(wy-half),gb=Math.round(wy+half),c=done?'#39425c':'#b0176a',e=done?'#4a5470':col;
+    R(cx-6,0,12,gt,c);R(cx-6,gb,12,GY-gb,c);R(cx-6,0,2,gt,'#ffffff33');R(cx-6,gb,2,GY-gb,'#ffffff33');
+    R(cx-8,gt-3,16,3,e);R(cx-8,gb,16,3,e);
+    if(show)chip(lab,cx-10,wy+4,col,'r');
+    return}
+  if(st==='stones'){
+    const w=40,c=done?'#39425c':col;
+    R(cx-w/2,y,w,3,c);R(cx-w/2,y,w,1,done?'#4a5470':'#ffffffcc');R(cx-w/2+3,y+3,w-6,2,'#00000088');
+    if(!done){X.globalAlpha=.25;R(cx-w/2-2,y+5,w+4,2,col);X.globalAlpha=1}
+    if(show)chip(lab,cx,y-6,col);
+    return}
+  if(done)return;
+  L.ly.forEach((yy,i)=>{if(i===b.lane)return;for(let k=0;k<5;k++){R(cx-3+k,yy-10+k,2,1,'#ff3d6e');R(cx+2-k,yy-10+k,2,1,'#ff3d6e')}});
+  R(cx-9,y+1,18,3,col);R(cx-9,y+1,18,1,'#ffffffcc');X.globalAlpha=.3;R(cx-12,y+4,24,2,col);X.globalAlpha=1;
+  if(Math.floor(t*5)%2){R(cx-3,y-9,6,2,col);R(cx-2,y-7,4,2,col);R(cx-1,y-5,2,2,col)}
+  if(show)chip(lab,cx,y-14,col);
 }
 function laneCursor(t){
   const L=S.lv;if(S.state==='root'||t-S.lastV>.15)return;
@@ -836,14 +866,16 @@ function draw(t){
   R(0,GY,320,60,T.gf);R(0,GY,320,1,T.gl);R(0,GY+1,320,1,T.gl+'55');
   for(let i=-2;i<16;i++){const bx=i*24-(sc%24);for(let y=GY+2;y<GY+22;y++){const p=(y-GY)/20;R(bx+(bx-160)*p*.5,y,1,1,T.gg+'66')}}
   R(0,GY+7,320,1,T.gg+'44');R(0,GY+15,320,1,T.gg+'44');
+  if(L&&L.lanes&&S.state!=='clear'){X.globalAlpha=L.sty==='stones'?.62:.5;R(0,0,320,200,'#050a14');X.globalAlpha=1}
   if(L&&L.lanes)drawLanes(t,sc,T);
   if(L&&S.state!=='clear')for(const b of L.bs){const x=RX+10+(b.t-S.tRun)*SPD;if(x<330&&x+b.w>-5)L.lanes?gate(b,x,t):barrier(b,x)}
   const celOn=S.state==='clear'&&CEL.on;if(celOn){celBack();S.jy=Math.abs(Math.sin((performance.now()/1000-CEL.t0)*7))*9}
   /* runner */
   const cr=S.cr,legs=Math.floor(sc/6)%2&&S.state==='run'?LEGB:LEGA;
+  if(L&&L.sty==='stones'&&S.lane>=0&&S.state!=='clear'){const c=L.col[S.lane];R(RX-3,S.ly,16,2,c);R(RX-3,S.ly,16,1,'#ffffffcc')}
   const rows=cr?topRows().concat(['.wwwwwww..']):topRows().concat(legs);
   if(!G.dead)spr(rows,RX,GY-rows.length-S.jy);
-  if(L&&L.lanes&&S.state!=='clear')laneCursor(t);
+  if(L&&L.lanes&&L.sty!=='flap'&&S.state!=='clear')laneCursor(t);
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   if(G.has)X.drawImage(G.c,0,0);
   for(const q of G.p)R(q.x,q.y,q.s,q.s,q.c);
@@ -865,6 +897,7 @@ function draw(t){
   if(S.state==='root'||S.state==='melody'||S.state==='count')txt(T.name,160,30,8,T.acc,'center');
   if(S.state==='count')txt(String(Math.max(1,S.cn)),160,96,48,'#ffd319','center');
   if(S.state==='run'&&S.tRun<.7)txt('GO!',160,96,32,'#7cffb2','center');
+  if(!(L&&L.lanes)){
   /* pitch meter */
   const mx=s=>160+s*11.6;
   R(20,170,280,10,'#2a0f5a');
@@ -876,6 +909,7 @@ function draw(t){
   }
   txt('LOW',20,196,8,'#8a7bb0');txt('ROOT',160,196,8,'#ff2e97','center');txt('HIGH',300,196,8,'#8a7bb0','right');
   {const ts=tgtSem();if(S.diff==='easy'&&ts!=null&&!(L.mel&&S.ph==='listen'))txt(S.opera==='on'?syl(ts).toUpperCase():nn(L.root+ts),160,162,8,'#ffd319','center')}
+  }
   if(an){const h=Math.round(Math.min(1,lvlPost*6)*18);R(4,166,6,18,'#241a4a');R(4,184-h,6,h,'#00e5ff')}
   X.restore();
 }
@@ -957,8 +991,8 @@ async function rgStart(){
   const SL=[['style'],['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};let tsec=false;
   SL.forEach(r=>{
     if(r[0]==='style'){const h=document.createElement('h2');h.textContent='Game Style';const w=document.createElement('div');w.className='row';w.id='gk';
-      [['classic','Classic'],['lanes','Ziplines']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.style=o[0];lsSet('pr.style',o[0]);if(o[0]==='lanes'&&S.music==='on')$('mu').querySelector('button').click();updBest();sync()};w.appendChild(bt)});
-      const n=document.createElement('p');n.className='nt';n.textContent='Ziplines (prototype) plays with Music Mode off.';box.appendChild(h);box.appendChild(w);box.appendChild(n);return}
+      [['classic','Classic'],['lanes','Ziplines'],['stones','Stones'],['flap','Windows']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.style=o[0];lsSet('pr.style',o[0]);if(o[0]!=='classic'&&S.music==='on')$('mu').querySelector('button').click();updBest();sync()};w.appendChild(bt)});
+      const n=document.createElement('p');n.className='nt';n.textContent='Prototype styles play with Music Mode off.';box.appendChild(h);box.appendChild(w);box.appendChild(n);return}
     if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi Voices'],['off','Tones']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
       const h=document.createElement('h2');h.textContent='Sound Style';box.appendChild(h);box.appendChild(w);return}
     if(r[0]==='h'){if(r[1]==='Tone')tsec=true;const h=document.createElement('h2');h.textContent=r[1];if(tsec)h.className='tsec';box.appendChild(h);return}
@@ -991,11 +1025,11 @@ const startRun=async()=>{
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   S.level=1;S.key=null;S.score=0;$('how').classList.add('hide');begin(false);
 };
-const HW0=$('hw').innerHTML,HWL='<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>';
+const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Sing the note of the next <b>glowing stone</b> to hop onto it.</p>\n<p>Higher notes, higher stones. Miss one and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your voice is your height: sing higher to fly up, lower to sink.</p>\n<p>Fly through the <b>gap</b> in each wall!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
 $('go').onclick=()=>{
-  const zl=S.style==='lanes'&&S.music==='off';S.ik=zl?'pr.introL':'pr.intro';
+  const zl=S.style!=='classic'&&S.music==='off'?S.style:null;S.ik=zl?(zl==='lanes'?'pr.introL':'pr.introL_'+zl):'pr.intro';
   if(lsGet(S.ik)){startRun();return}
-  $('hw').innerHTML=zl?HWL:HW0;
+  $('hw').innerHTML=zl?HWS[zl]:HW0;
   $('hc').checked=false;$('err').textContent='';$('menu').classList.add('hide');$('how').classList.remove('hide');
 };
 $('hg').onclick=()=>{if($('hc').checked)lsSet(S.ik||'pr.intro','1');startRun().then(()=>{if(S.state==='menu'){$('how').classList.add('hide');$('menu').classList.remove('hide')}})};
