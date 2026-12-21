@@ -1,6 +1,6 @@
 {
-  "name": "Vox Runner",
-  "short_name": "Vox Runner",
+  "name": "Hummingbird",
+  "short_name": "Hummingbird",
   "description": "A voice-training runner. Sing the notes to clear each obstacle.",
   "start_url": "./",
   "scope": "./",

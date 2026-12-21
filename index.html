@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Vox Runner</title>
+<title>Hummingbird</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#050a14">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Vox Runner"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hummingbird"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/favicon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
-<h1>VOX RUNNER</h1>
+<h1>HUMMINGBIRD</h1>
 <div class="pn">
 <p id="vh">What's your vocal range? <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.62</div>
+<p id="err"></p><div id="ver">v0.63</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -115,7 +115,7 @@ const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
 const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.sing')==='tone'?'off':'on'}catch(e){return'on'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf,OUT,REV;
-const STY={lanes:'Ziplines',stones:'Stepping Stones',flap:'Flappy Windows'},isLoc=id=>/-(lanes|stones|flap)(-fast)?$/.test(id);
+const STY={lanes:'Ziplines',stones:'Landing Pads',flap:'Flying Rings'},isLoc=id=>/-(lanes|stones|flap)(-fast)?$/.test(id);
 S.style=(()=>{try{const v=localStorage.getItem('pr.style');return STY[v]?v:'classic'}catch(e){return'classic'}})();
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
@@ -331,7 +331,8 @@ function buildLanes(lv,D,L,V){
   const smin=ls[0],smax=ls[ls.length-1],yb=GY-10,span=Math.min(yb-44,13*(smax-smin)),k=smax>smin?span/(smax-smin):0;
   Object.assign(lv,{bs,lanes:ls,steps,start,smin,yb,ky:k,ly:ls.map(s=>yb-(s-smin)*k),col:steps.map(q=>DC[((q%7)+7)%7]),sty:S.style,half:Math.max(7,{easy:1.3,medium:1,hard:.8}[S.diff]*k),end:t0+(n-1)*sp+2});
 }
-function begin(keep){CEL.on=false;
+const FLY=L=>L&&L.lanes&&L.sty!=='lanes';
+function begin(keep){CEL.on=false;if(S.level===1&&!keep)S.stars=0;S.rib=[];S.fxs=[];
   stopMusic();
   if(!keep)build();
   S.lv.bs.forEach(b=>b.cleared=false);
@@ -347,7 +348,7 @@ function fail(b){
   tone(220,.25,'sawtooth',.2);setTimeout(()=>tone(165,.4,'sawtooth',.2),200);
   const L=S.lv,id=bid(),bb=best(id),isNew=S.score>bb.score;
   if(isNew)lsSet(bestKey(id),JSON.stringify({score:S.score,level:S.level}));
-  const tg=L.lanes?(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName():'',what=L.lanes?(L.sty==='flap'?'The gap was at '+tg+'. Sing higher or lower to fly through it.':L.sty==='stones'?'The next stone was '+tg+'. Sing its note to hop onto it.':'The open line was '+tg+'. Sing a line\'s note to hop onto it.'):L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
+  const tg=L.lanes?(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName():'',what=L.lanes?(L.sty==='flap'?'The ring was at '+tg+'. Sing higher or lower to fly through it.':L.sty==='stones'?'The next pad was '+tg+'. Sing its note to fly onto it.':'The open line was '+tg+'. Sing a line\'s note to hop onto it.'):L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
     :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName()+'.';
   const card=()=>{showMsg('Bummer, try again?',what+' Final score '+S.score+', level '+S.level+(isNew?'. New high score!':' (best '+bb.score+').'),'Try again');
     $('msg').classList.toggle('gore',S.bloody==='on');$('mx').textContent='';if(S.score>0)postScore(id)};
@@ -450,6 +451,7 @@ function runMel(t,dt){
     else tone(fq(L.root+b.sem[S.si-1]),.12,'triangle',.18);
   }else if(S.st>S.tl)fail(b);
 }
+function star(frac){if(frac>=.6){S.stars=(S.stars||0)+1;(S.fxs=S.fxs||[]).push({t:performance.now(),x:RX+4,y:GY-S.jy-12})}}
 const APPL=1.8,GRACE={easy:.7,medium:.55,hard:.45};
 function runLanes(t,dt){
   const L=S.lv;S.tRun+=dt;S.scroll+=SPD*dt;
@@ -470,7 +472,7 @@ function runLanes(t,dt){
     if(S.lane===g.lane){if(g.at==null)g.at=S.tRun}else g.at=null;
     if(!g.pr&&g.t-S.tRun<APPL&&S.diff!=='hard'){g.pr=true;vnote(g.sem[0],.5,'triangle',.3)}
     if(S.tRun>=g.t){
-      if(S.lane===g.lane){g.cleared=true;award(g,Math.max(0,Math.min(1,(g.t-(g.at==null?g.t:g.at))/APPL)));tone(fq(L.root+19),.12,'square',.1)}
+      if(S.lane===g.lane){g.cleared=true;const fr=Math.max(0,Math.min(1,(g.t-(g.at==null?g.t:g.at))/APPL));award(g,fr);star(fr);tone(fq(L.root+19),.12,'square',.1)}
       else{if(L.sty==='stones')S.lane=-1;fail(g);return}
     }
   }else if(S.tRun>L.end)clearLevel();
@@ -485,7 +487,7 @@ function runFlap(t,dt){
     if(!g.pr&&g.t-S.tRun<APPL&&S.diff!=='hard'){g.pr=true;vnote(g.sem[0],.5,'triangle',.3)}
     if(S.tRun>=g.t){
       const d=Math.abs(S.fy-L.ly[g.lane]);
-      if(d<=L.half){g.cleared=true;award(g,1-d/L.half);tone(fq(L.root+19),.12,'square',.1)}
+      if(d<=L.half){g.cleared=true;award(g,1-d/L.half);star(1-d/L.half);tone(fq(L.root+19),.12,'square',.1)}
       else{fail(g);return}
     }
   }else if(S.tRun>L.end)clearLevel();
@@ -784,16 +786,19 @@ function drawLanes(t,sc,T){
 function gate(b,x,t){
   const L=S.lv,cx=x+7,st=L.sty,y=L.ly[b.lane],col=L.col[b.lane],done=b.cleared,nxt=!done&&b===L.bs.find(q=>!q.cleared),lab=laneLab(L,b.sem[0]),show=!done&&(S.diff==='easy'||(S.diff==='medium'&&nxt));
   if(st==='flap'){
-    const wy=y-8,half=L.half+3,gt=Math.round(wy-half),gb=Math.round(wy+half),c=done?'#39425c':'#b0176a',e=done?'#4a5470':col;
-    R(cx-6,0,12,gt,c);R(cx-6,gb,12,GY-gb,c);R(cx-6,0,2,gt,'#ffffff33');R(cx-6,gb,2,GY-gb,'#ffffff33');
-    R(cx-8,gt-3,16,3,e);R(cx-8,gb,16,3,e);
-    if(show)chip(lab,cx-10,wy+4,col,'r');
+    const wy=y-8,hh=L.half+4,gt=Math.round(wy-hh),gb=Math.round(wy+hh),c=done?'#4a5470':col;
+    X.globalAlpha=done?.12:.3;R(cx-2,0,4,gt,'#ff2e97');R(cx-2,gb,4,GY-gb,'#ff2e97');X.globalAlpha=1;
+    for(let dy=-hh;dy<=hh;dy++){const ex=Math.round(5*Math.sqrt(Math.max(0,1-(dy/hh)*(dy/hh)))),yy=Math.round(wy+dy);
+      if(Math.abs(dy)>hh-2)R(cx-ex,yy,2*ex,1,c);else{R(cx-ex-1,yy,2,1,c);R(cx+ex-1,yy,2,1,c)}}
+    if(!done&&Math.floor(t*6)%2){R(cx-1,gt-2,2,2,'#fff');R(cx-1,gb+hh*0+1,2,2,'#fff')}
+    if(show)chip(lab,cx-12,wy+4,col,'r');
     return}
   if(st==='stones'){
     const w=40,c=done?'#39425c':col;
     R(cx-w/2,y,w,3,c);R(cx-w/2,y,w,1,done?'#4a5470':'#ffffffcc');R(cx-w/2+3,y+3,w-6,2,'#00000088');
-    if(!done){X.globalAlpha=.25;R(cx-w/2-2,y+5,w+4,2,col);X.globalAlpha=1}
-    if(show)chip(lab,cx,y-6,col);
+    R(cx-w/2+3,y+5,2,3,'#6a7a95');R(cx+w/2-5,y+5,2,3,'#6a7a95');
+    if(!done){const on=Math.floor(t*4)%2;R(cx-w/2,y-2,2,2,on?'#fff':col);R(cx+w/2-2,y-2,2,2,on?col:'#fff');X.globalAlpha=.25;R(cx-w/2-2,y+8,w+4,2,col);X.globalAlpha=1}
+    if(show)chip(lab,cx,y-8,col);
     return}
   if(done)return;
   L.ly.forEach((yy,i)=>{if(i===b.lane)return;for(let k=0;k<5;k++){R(cx-3+k,yy-10+k,2,1,'#ff3d6e');R(cx+2-k,yy-10+k,2,1,'#ff3d6e')}});
@@ -801,6 +806,27 @@ function gate(b,x,t){
   if(Math.floor(t*5)%2){R(cx-3,y-9,6,2,col);R(cx-2,y-7,4,2,col);R(cx-1,y-5,2,2,col)}
   if(show)chip(lab,cx,y-14,col);
 }
+function noteCol(L){if(S.m==null)return '#ffd35e';let b=null,bd=1.2;L.lanes.forEach((sm,i)=>{const d=Math.abs(S.m-(L.root+sm));if(d<bd){bd=d;b=L.col[i]}});return b||'#9ff7ee'}
+function liveY(L){return Math.max(L.ly[L.ly.length-1]-6,Math.min(GY,L.yb-(S.mv-L.root-L.smin)*L.ky))}
+function jetpack(L,top,t){
+  const on=S.state==='run'&&(S.m!=null||t-S.lastV<.15);S.th=(S.th||0)+((on?1:0)-(S.th||0))*.3;
+  R(RX-3,top+5,3,5,'#8a95ad');R(RX-3,top+5,3,1,'#c7d0e4');R(RX-3,top+7,3,1,PAL.w);R(RX-2,top+10,2,1,'#444a5c');
+  if(S.state!=='run'&&S.state!=='fail')return;
+  const col=noteCol(L),len=Math.round(1+S.th*(5+rnd()*3));
+  for(let k=0;k<len;k++){const w=k<len*.4?2:1,c=k<2?'#ffffff':k<len*.65?col:'#ff8a3d';R(RX-2,top+11+k,w,1,c)}
+  if(S.th<.4&&rnd()<.3)R(RX-3+((rnd()*3)|0),top+11+((rnd()*4)|0),1,1,'#ff8a3d')
+}
+function ribbon(L,t){
+  const r=S.rib||(S.rib=[]);
+  if(S.state==='run'&&(S.m!=null||t-S.lastV<.1)){const y=L.sty==='flap'?S.fy-7:liveY(L)-4;r.push({t:S.tRun,y,c:noteCol(L)})}
+  while(r.length&&S.tRun-r[0].t>2.2)r.shift();
+  for(let i=0;i<r.length;i++){const p=r[i],a=1-(S.tRun-p.t)/2.2,x=RX-4-(S.tRun-p.t)*SPD,q=r[i+1];
+    X.globalAlpha=Math.max(0,a)*.9;const y2=q&&q.t-p.t<.12?q.y:p.y;R(x,Math.min(p.y,y2),2,Math.abs(y2-p.y)+2,p.c)}
+  X.globalAlpha=1;
+  const nw=performance.now();S.fxs=(S.fxs||[]).filter(f=>nw-f.t<500);
+  for(const f of S.fxs){const a=(nw-f.t)/500,y=f.y-a*22;X.globalAlpha=1-a;R(f.x-1,y,3,1,'#ffd319');R(f.x,y-1,1,3,'#ffd319');R(f.x-2,y-2,1,1,'#fff');R(f.x+2,y+2,1,1,'#fff');X.globalAlpha=1}
+}
+function clouds(sc){X.globalAlpha=.22;for(let i=0;i<7;i++){const w=16+(i*7)%14,x=wrap(i*66-sc*(.12+(i%3)*.07),400)-40,y=30+(i*37)%80;R(x,y,w,4,'#fff');R(x+3,y-3,w-9,3,'#fff');R(x+w*.35,y-5,w*.35,2,'#fff')}X.globalAlpha=1}
 function laneCursor(t){
   const L=S.lv;if(S.state==='root'||t-S.lastV>.15)return;
   const sem=S.mv-L.root,y=Math.max(30,Math.min(GY,L.yb-(sem-L.smin)*L.ky)),near=L.lanes.some(s=>Math.abs(S.mv-(L.root+s))<=TOL),c=near?'#7cffb2':'#ffffff';
@@ -863,19 +889,23 @@ function draw(t){
   T.bands.forEach((c,i)=>R(0,i*18,320,18,c));
   T.sky(t,sc);T.far(t,sc);T.near(t,sc);T.fly(t);
   R(0,GY-26,320,26,T.haze);
+  if(FLY(L)&&S.state!=='clear'){R(0,GY,320,60,'#12061e');for(let i=0;i<14;i++){X.globalAlpha=.55-.04*i;R(0,GY+i*2,320,2,'#ff2e97')}X.globalAlpha=1;R(0,GY,320,1,'#ff8fc4')}
+  else{
   R(0,GY,320,60,T.gf);R(0,GY,320,1,T.gl);R(0,GY+1,320,1,T.gl+'55');
   for(let i=-2;i<16;i++){const bx=i*24-(sc%24);for(let y=GY+2;y<GY+22;y++){const p=(y-GY)/20;R(bx+(bx-160)*p*.5,y,1,1,T.gg+'66')}}
   R(0,GY+7,320,1,T.gg+'44');R(0,GY+15,320,1,T.gg+'44');
+  }
   if(L&&L.lanes&&S.state!=='clear'){X.globalAlpha=L.sty==='stones'?.62:.5;R(0,0,320,200,'#050a14');X.globalAlpha=1}
+  if(FLY(L)&&S.state!=='clear')clouds(sc);
   if(L&&L.lanes)drawLanes(t,sc,T);
   if(L&&S.state!=='clear')for(const b of L.bs){const x=RX+10+(b.t-S.tRun)*SPD;if(x<330&&x+b.w>-5)L.lanes?gate(b,x,t):barrier(b,x)}
   const celOn=S.state==='clear'&&CEL.on;if(celOn){celBack();S.jy=Math.abs(Math.sin((performance.now()/1000-CEL.t0)*7))*9}
   /* runner */
-  const cr=S.cr,legs=Math.floor(sc/6)%2&&S.state==='run'?LEGB:LEGA;
-  if(L&&L.sty==='stones'&&S.lane>=0&&S.state!=='clear'){const c=L.col[S.lane];R(RX-3,S.ly,16,2,c);R(RX-3,S.ly,16,1,'#ffffffcc')}
+  const cr=S.cr,fl=FLY(L)&&S.state!=='clear',legs=!fl&&Math.floor(sc/6)%2&&S.state==='run'?LEGB:LEGA;
+  if(FLY(L)&&S.state!=='clear')ribbon(L,t);
   const rows=cr?topRows().concat(['.wwwwwww..']):topRows().concat(legs);
-  if(!G.dead)spr(rows,RX,GY-rows.length-S.jy);
-  if(L&&L.lanes&&L.sty!=='flap'&&S.state!=='clear')laneCursor(t);
+  if(!G.dead){spr(rows,RX,GY-rows.length-S.jy);if(fl)jetpack(L,GY-rows.length-S.jy,t)}
+  if(L&&L.lanes&&L.sty==='lanes'&&S.state!=='clear')laneCursor(t);
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   if(G.has)X.drawImage(G.c,0,0);
   for(const q of G.p)R(q.x,q.y,q.s,q.s,q.c);
@@ -887,7 +917,7 @@ function draw(t){
   if(S.pop&&S.state==='run'){const a=(performance.now()-S.pop.t)/1100;if(a<1)txt('+'+S.pop.v,RX+34,GY-44-a*26,8,'#7cffb2')}
   /* hud */
   if(L){
-    txt('LV '+S.level+'  '+keyName(),6,12,8,'#00f0ff');txt('SCORE '+S.score,6,24,8,'#ffb347');
+    txt('LV '+S.level+'  '+keyName(),6,12,8,'#00f0ff');txt('SCORE '+S.score,6,24,8,'#ffb347');if(FLY(L)){const sx=6,sy=30;R(sx+2,sy,2,6,'#ffd319');R(sx,sy+2,6,2,'#ffd319');R(sx+1,sy+1,4,4,'#ffd319');txt(String(S.stars||0),16,38,8,'#ffd319')}
     R(220,6,94,6,'#2a0f5a');R(220,6,Math.min(94,94*S.tRun/L.end),6,'#ff2e97');
     if(S.m!=null||t-S.lastV<.3)txt('YOU '+nn(Math.round(S.mv)),314,26,8,'#fff','right');
   }
@@ -991,7 +1021,7 @@ async function rgStart(){
   const SL=[['style'],['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};let tsec=false;
   SL.forEach(r=>{
     if(r[0]==='style'){const h=document.createElement('h2');h.textContent='Game Style';const w=document.createElement('div');w.className='row';w.id='gk';
-      [['classic','Classic'],['lanes','Ziplines'],['stones','Stones'],['flap','Windows']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.style=o[0];lsSet('pr.style',o[0]);if(o[0]!=='classic'&&S.music==='on')$('mu').querySelector('button').click();updBest();sync()};w.appendChild(bt)});
+      [['classic','Classic'],['lanes','Ziplines'],['stones','Pads'],['flap','Rings']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.style=o[0];lsSet('pr.style',o[0]);if(o[0]!=='classic'&&S.music==='on')$('mu').querySelector('button').click();updBest();sync()};w.appendChild(bt)});
       const n=document.createElement('p');n.className='nt';n.textContent='Prototype styles play with Music Mode off.';box.appendChild(h);box.appendChild(w);box.appendChild(n);return}
     if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi Voices'],['off','Tones']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
       const h=document.createElement('h2');h.textContent='Sound Style';box.appendChild(h);box.appendChild(w);return}
@@ -1025,7 +1055,7 @@ const startRun=async()=>{
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   S.level=1;S.key=null;S.score=0;$('how').classList.add('hide');begin(false);
 };
-const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Sing the note of the next <b>glowing stone</b> to hop onto it.</p>\n<p>Higher notes, higher stones. Miss one and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your voice is your height: sing higher to fly up, lower to sink.</p>\n<p>Fly through the <b>gap</b> in each wall!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
+const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Your jetpack runs on your voice! Sing the note of the next <b>landing pad</b> to fly onto it.</p>\n<p>Higher notes, higher pads. Go quiet and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your jetpack runs on your voice: sing higher to fly up, lower to sink.</p>\n<p>Fly through the <b>ring</b> in each barrier!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
 $('go').onclick=()=>{
   const zl=S.style!=='classic'&&S.music==='off'?S.style:null;S.ik=zl?(zl==='lanes'?'pr.introL':'pr.introL_'+zl):'pr.intro';
   if(lsGet(S.ik)){startRun();return}
