@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Vox Jumper</title>
+<title>Hummingbird</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#050a14">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Vox Jumper"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hummingbird"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/favicon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
-<h1>VOX JUMPER</h1>
+<h1>HUMMINGBIRD</h1>
 <div class="pn">
 <p id="vh">What's your vocal range? <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.65</div>
+<p id="err"></p><div id="ver">v0.66</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -810,7 +810,7 @@ function noteCol(L){if(S.m==null)return '#ffd35e';let b=null,bd=1.2;L.lanes.forE
 function liveY(L){return Math.max(L.ly[L.ly.length-1]-6,Math.min(GY,L.yb-(S.mv-L.root-L.smin)*L.ky))}
 const SAY=['BOING!','WHEE!','YAHOO!','BOOYAH!','HI-YA!'];
 function bigJump(){const t=performance.now()/1000;S.flipT=t;S.say={t,s:SAY[(Math.random()*SAY.length)|0]}}
-/* Vox Jumper: a rubber-band hero. Stretches going up, flails coming down, squashes on landing, backflips on big leaps */
+/* Hummingbird: a rubber-band hero. Stretches going up, flails coming down, squashes on landing, backflips on big leaps */
 function jmpRows(l,r,legs){
   const rows=TOP.map(x=>x.split(''));
   for(const[c,j]of[[0,7],[7,7],[0,8],[7,8]])rows[j][c]='.';
