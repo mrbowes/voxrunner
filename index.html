@@ -74,8 +74,8 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="pn">
 <p id="vh">What's your vocal range? <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
-<p class="lbl" id="ol">Character &amp; Name<br><i>(optional for leaderboard)</i></p>
-<div class="row" id="nr"><div class="pvc"><canvas id="pv" width="20" height="25" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><small id="ph">tap to reroll</small></div><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
+<p class="lbl" id="ol">Hummingbird &amp; Name<br><i>(optional for leaderboard)</i></p>
+<div class="row" id="nr"><div class="pvc"><canvas id="pv" width="20" height="25" role="button" aria-label="Tap to randomize your hummingbird's colors" title="Tap to randomize colors"></canvas><small id="ph">tap to reroll</small></div><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
 <p class="lbl">Difficulty</p>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <div class="row" id="tg">
@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.68</div>
+<p id="err"></p><div id="ver">v0.70</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -115,7 +115,7 @@ const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
 const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.sing')==='tone'?'off':'on'}catch(e){return'on'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf,OUT,REV;
-const STY={stones:'Landing Pads',flap:'Flying Rings'},isLoc=id=>/-(lanes|stones|flap)(-fast)?$/.test(id);
+const STY={stones:'Landing Pads',flap:'Flying Rings'},isLoc=id=>/-(lanes|stones)(-fast)?$/.test(id);
 S.style='flap'; /* Pads are shelved for now; Rings is the only music-off style */
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
@@ -348,7 +348,7 @@ function fail(b){
   tone(220,.25,'sawtooth',.2);setTimeout(()=>tone(165,.4,'sawtooth',.2),200);
   const L=S.lv,id=bid(),bb=best(id),isNew=S.score>bb.score;
   if(isNew)lsSet(bestKey(id),JSON.stringify({score:S.score,level:S.level}));
-  const tg=L.lanes?(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName():'',what=L.lanes?(L.sty==='flap'?'The ring was at '+tg+'. Sing higher or lower to leap through it.':L.sty==='stones'?'The next pad was '+tg+'. Sing its note to jump onto it.':'The open line was '+tg+'. Sing a line\'s note to hop onto it.'):L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
+  const tg=L.lanes?(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName():'',what=L.lanes?(L.sty==='flap'?'The ring was at '+tg+'. Sing higher or lower to fly through it.':L.sty==='stones'?'The next pad was '+tg+'. Sing its note to jump onto it.':'The open line was '+tg+'. Sing a line\'s note to hop onto it.'):L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
     :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName()+'.';
   const card=()=>{showMsg('Bummer, try again?',what+' Final score '+S.score+', level '+S.level+(isNew?'. New high score!':' (best '+bb.score+').'),'Try again');
     $('msg').classList.toggle('gore',S.bloody==='on');$('mx').textContent='';if(S.score>0)postScore(id)};
@@ -395,8 +395,8 @@ async function postScore(id){
 }
 async function showBoard(id){
   const [d,m,fs]=id.split('-'),list=$('lbl');$('lb').classList.remove('hide');list.textContent='';
-  if(STY[m]){$('lbt').textContent=d[0].toUpperCase()+d.slice(1)+', '+STY[m].toLowerCase()+(fs?', FAST':'');$('lbs').textContent=STY[m]+' is a prototype. Scores stay on this device for now. Your best: '+best(id).score;return}
-  $('lbt').textContent=d[0].toUpperCase()+d.slice(1)+', music '+(m==='music'?'on':'off')+(fs?', FAST':'');$('lbs').textContent='';
+  if(STY[m]&&m!=='flap'){$('lbt').textContent=d[0].toUpperCase()+d.slice(1)+', '+STY[m].toLowerCase()+(fs?', FAST':'');$('lbs').textContent=STY[m]+' is a prototype. Scores stay on this device for now. Your best: '+best(id).score;return}
+  $('lbt').textContent=d[0].toUpperCase()+d.slice(1)+(m==='flap'?', rings':', music '+(m==='music'?'on':'off'))+(fs?', FAST':'');$('lbs').textContent='';
   if(!window.LB||!LB.ok){$('lbs').textContent='The online leaderboard is not set up yet. Local best: '+best(id).score;return}
   $('lbs').textContent='Loading...';
   try{
@@ -709,6 +709,15 @@ function splatSound(){
     s.connect(f).connect(g).connect(OUT);s.start(t+d)});
   tone(70,.35,'sawtooth',.25);
 }
+const FEA={};
+function featherSpr(c){if(FEA[c])return FEA[c];const cv=document.createElement('canvas');cv.width=15;cv.height=9;const g=cv.getContext('2d'),
+  sh=['.....ccc...','...ccccccc.','qqqqqqqqqqq','...ccccccc.','.....ccc...'],ox=2,oy=2,on=new Set();
+  sh.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')on.add((i+ox)+','+(j+oy))});
+  g.fillStyle='#1a0408';on.forEach(k=>{const[x,y]=k.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)g.fillRect(x+a,y+b,1,1)});
+  sh.forEach((r,j)=>{for(let i=0;i<r.length;i++){if(r[i]==='.')continue;g.fillStyle=r[i]==='q'?'#f4ecd2':c;g.fillRect(i+ox,j+oy,1,1)}});
+  g.fillStyle='#ffffff44';g.fillRect(5+ox,0+oy,3,1);g.fillRect(4+ox,1+oy,5,1);
+  return FEA[c]=cv}
+function featherAt(ctx,q,x,y,ang,sq){ctx.imageSmoothingEnabled=false;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(ang);ctx.scale(1,sq);ctx.drawImage(featherSpr(q.c),-7,-4);ctx.restore()}
 function goreClear(){G.p=[];G.dr=[];G.on=false;G.has=false;G.dead=false;G.shake=0;G.flash=0;GX.clearRect(0,0,320,200)}
 function goreStart(){
   goreClear();G.on=G.has=G.dead=true;G.t=0;G.shake=.5;G.flash=.18;
@@ -726,7 +735,7 @@ function goreStep(dt){
   G.t+=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt);
   const keep=[];
   for(const q of G.p){
-    if(q.fe){q.vy=Math.min(q.vy+70*dt,45);q.vx*=1-1.8*dt;q.x+=q.vx*dt+Math.sin(G.t*9+q.ph)*14*dt;q.y+=q.vy*dt;if(q.x<2||q.x>318||q.y<0)continue;if(q.y>=q.fy){const fl=((q.ph*3)|0)%2,w=fl?5:2,h=fl?2:5,x=Math.round(q.x),y=Math.round(q.y);GX.fillStyle='#1a0408';GX.fillRect(x-1,y-1,w+2,h+2);GX.fillStyle=q.c;GX.fillRect(x,y,w,h);GX.fillStyle='#ffffffaa';GX.fillRect(x,y,1,1);continue}keep.push(q);continue}
+    if(q.fe){q.vy=Math.min(q.vy+70*dt,45);q.vx*=1-1.8*dt;q.x+=q.vx*dt+Math.sin(G.t*9+q.ph)*14*dt;q.y+=q.vy*dt;if(q.x<2||q.x>318||q.y<0)continue;if(q.y>=q.fy){featherAt(GX,q,q.x,q.y,q.ph*5,.8);continue}keep.push(q);continue}
     q.vy+=480*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
     if(q.x<=1||q.x>=319){const x=q.x<=1?1:319;gsplat(x,q.y,q.big?3+rnd()*3:1+rnd()*2);if(rnd()<(q.big?.7:.14))drip(x<10?x+rnd()*3:x-rnd()*3-1,q.y,q.big);continue}
     if(q.y<=0){gsplat(q.x,1,q.big?3:1.5);continue}
@@ -947,7 +956,7 @@ function draw(t){
   if(L&&L.lanes&&L.sty==='lanes'&&S.state!=='clear')laneCursor(t);
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   if(G.has)X.drawImage(G.c,0,0);
-  for(const q of G.p){if(q.fe){const fl=((G.t*7+q.ph)|0)%2,w=fl?5:2,h=fl?2:5;R(q.x-1,q.y-1,w+2,h+2,'#1a0408');R(q.x,q.y,w,h,q.c);R(q.x,q.y,1,1,'#ffffffaa')}else R(q.x,q.y,q.s,q.s,q.c)}
+  for(const q of G.p){if(q.fe){featherAt(X,q,q.x,q.y,1.2+Math.sin(G.t*5+q.ph)*.9,.45+.55*Math.abs(Math.cos(G.t*4+q.ph)))}else R(q.x,q.y,q.s,q.s,q.c)}
   if(G.flash>0){X.globalAlpha=G.flash/.18*.55;R(0,0,320,200,'#ff0000');X.globalAlpha=1}
   if(celOn)celFront();
   melPanel();
@@ -1098,7 +1107,7 @@ const startRun=async()=>{
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   S.level=1;S.key=null;S.score=0;$('how').classList.add('hide');begin(false);
 };
-const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Your voice makes the jumper leap! Sing the note of the next <b>landing pad</b> to jump onto it.</p>\n<p>Higher notes, higher pads. Go quiet and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your voice makes the jumper leap: sing higher to jump up, lower to drop.</p>\n<p>Leap through the <b>ring</b> in each barrier!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
+const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Your voice powers the hummingbird! Sing the note of the next <b>landing pad</b> to fly onto it.</p>\n<p>Higher notes, higher pads. Go quiet and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your voice powers the hummingbird: sing higher to fly up, lower to drop.</p>\n<p>Fly through the <b>ring</b> in each barrier!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
 $('go').onclick=()=>{
   const zl=S.music==='off'?S.style:null;S.ik=zl?'pr.introL_'+zl:'pr.intro';
   if(lsGet(S.ik)){startRun();return}

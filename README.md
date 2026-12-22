@@ -1,6 +1,6 @@
-# Vox Runner
+# Hummingbird
 
-A voice navigation game where you sing into your mic to jump over and duck under obstacles. Each barrier is a musical interval from the level's root note.
+A voice navigation game where you sing into your mic to steer a hummingbird. Each barrier is a musical interval from the level's root note, and your wings buzz with your voice.
 
 It's a single `index.html` file with no build step and no dependencies.
 
@@ -8,13 +8,13 @@ It's a single `index.html` file with no build step and no dependencies.
 
 1. Pick your **voice type** (soprano, mezzo, alto, tenor, baritone or bass), a **difficulty**, and whether **music** is on, then press Start and allow microphone access.
 2. Each level starts in a random major or minor key. You hear a 2-second **root tone**, then a 3-2-1 countdown.
-3. The runner moves forward automatically. Sing **higher** than the root to jump or **lower** to duck.
+3. Your hummingbird flies forward automatically. Sing **higher** than the root to climb or **lower** to dip.
 
 ### With music on (default): melody barriers
 
-- A fast electronic arpeggio track plays in the level's key while the runner cruises.
+- A fast electronic arpeggio track plays in the level's key while the hummingbird cruises.
 - As a barrier approaches, the music **pauses** and the game plays the barrier's **melody**. Then it is your turn: sing the notes back **in order**. Each note must be held within half a semitone for a quarter second.
-- Finish the melody before the timer bar runs out and you clear the barrier. The music kicks back in and the runner jumps or ducks. Miss one and the run is over: you get "Bummer, try again?", your total is banked, and trying again starts a fresh run at level 1.
+- Finish the melody before the timer bar runs out and you clear the barrier. The music kicks back in and the hummingbird hops over or ducks under. Miss one and the run is over: you get "Bummer, try again?", your total is banked, and trying again starts a fresh run at level 1.
 - Press **M** at any time to mute or unmute the music.
 
 | Difficulty | Melody length | Interval range | What you see |
@@ -29,7 +29,7 @@ Levels get more barriers, longer melodies and wider intervals as you progress.
 
 Every level picks a random 80s-flavored environment, never the same one twice in a row, each with its own sky, scenery, weather, flying things and obstacles: Neon Rain City, Samurai Dusk, Desert Temple, Machine Wasteland, Glow Rainforest, Frosty Village and Dead City.
 
-Turn **Overkill** on in the settings and a miss makes the runner explode into a shower of gibs that soaks the sides of the screen. It is off by default.
+Turn **Overkill** on in the settings and a miss makes the hummingbird explode into blood and a cloud of drifting feathers that soaks the sides of the screen. It is off by default.
 
 Turn **Do-Re-Mi** on for a robot opera singer: the root note and the melody prompts are sung as solfege words (Do, Re, Mi, Fa, Sol, La, Ti), and the lyric is shown on screen. (The Grand Opera house is one of the random level backgrounds.) It uses the same leaderboards as normal play.
 
@@ -39,11 +39,13 @@ Turn **Do-Re-Mi** on for a robot opera singer: the root note and the melody prom
 - Clearing barriers back to back in a level raises a multiplier, up to x1.5.
 - Every cleared level adds a 500-point bonus times the level number.
 - It's an arcade run: your score carries from level to level until you miss a barrier. Then the run ends, your total is banked and a new run starts at level 1.
-- Your best score is saved in your browser for each difficulty and music setting. Scores are kept on separate boards for easy, medium and hard, with music on and off.
+- Your best score is saved in your browser for each difficulty and music setting. Scores are kept on separate boards for easy, medium and hard, with music on (melody barriers) and with music off (Flying Rings), each with a Fast variant.
 
-### With music off: single-note barriers
+### With music off: Flying Rings
 
-Each barrier is one note, a scale step away from the root. Obstacles on the ground are above the root and overhead ones are below it. Sing the note and hold it to clear the barrier. Easy mode previews the level's notes up front.
+Each gate is a glowing ring at the height of one note, a scale step away from the root. Your pitch sets the hummingbird's height: sing higher to fly up and lower to sink, and fly through the ring at the right moment. Easy labels every ring with its note, Medium labels only the next one, and Hard shows no labels. Go quiet and the hummingbird drops. Each clean ring earns a star, and a ribbon behind you draws the pitch you just sang.
+
+Your wings buzz faster and louder as you sing, the nose tips up when you climb and down when you dive, and big leaps trigger a backflip. Tap the hummingbird on the menu to reroll its colors (Emerald, Rufous, Sapphire and Fiery palettes, plus hue shifts).
 
 ## Install it as an app
 

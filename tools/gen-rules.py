@@ -10,7 +10,12 @@ DM = {'easy': dict(n=2, hi=3, cap=6), 'medium': dict(n=3, hi=4, cap=7), 'hard': 
 MAX_LEVEL = 60
 
 def level_max(diff, music, lv):
-    if music:
+    if music == 'flap':
+        d = DIFF[diff]
+        sp = max(1.4, d['sp'] - .05 * (lv - 1))
+        n = min(d['n'] + lv - 1, int(21 / sp) + 1)
+        per = lambda i: 200 * (1 + .1 * min(i, 5))
+    elif music:
         m = DM[diff]
         n = min(6, m['n'] + (lv - 1) // 2)
         notes = min(m['cap'], m['hi'] + (lv - 1) // 3)
@@ -24,12 +29,12 @@ def level_max(diff, music, lv):
 
 caps = {}
 for diff in DIFF:
-    for music in (True, False):
+    for music in (True, 'flap'):
         total, row = 0, []
         for lv in range(1, MAX_LEVEL + 1):
             total += level_max(diff, music, lv)
             row.append(total + 100)  # slack for rounding
-        caps[f"{diff}-{'music' if music else 'solo'}"] = row
+        caps[f"{diff}-{'music' if music is True else 'flap'}"] = row
 
 body = ',\n        '.join(f"'{k}': {v}" for k, v in caps.items())
 rules = f"""rules_version = '2';
@@ -62,7 +67,7 @@ service cloud.firestore {{
           && incoming().level is int
           && incoming().board == board
           && incoming().ts == request.time
-          && board.matches('^(easy|medium|hard)-(music|solo)(-fast)?$')
+          && board.matches('^(easy|medium|hard)-(music|flap)(-fast)?$')
           && incoming().level >= 1 && incoming().level <= {MAX_LEVEL}
           && incoming().score >= 1
           && incoming().score <= caps()[board.replace('-fast', '')][incoming().level - 1];
