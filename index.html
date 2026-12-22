@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.67</div>
+<p id="err"></p><div id="ver">v0.68</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -116,7 +116,7 @@ const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mod
 const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.sing')==='tone'?'off':'on'}catch(e){return'on'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf,OUT,REV;
 const STY={stones:'Landing Pads',flap:'Flying Rings'},isLoc=id=>/-(lanes|stones|flap)(-fast)?$/.test(id);
-S.style=(()=>{try{const v=localStorage.getItem('pr.style');return STY[v]?v:'flap'}catch(e){return'flap'}})();
+S.style='flap'; /* Pads are shelved for now; Rings is the only music-off style */
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
 const nn=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
@@ -718,7 +718,7 @@ function goreStart(){
     G.p.push({x:cx+(rnd()-.5)*6,y:cy+(rnd()-.5)*10,vx:Math.cos(a)*sp*1.15,vy:Math.sin(a)*sp-130,s:big?2+(rnd()*3|0):1,c:big?pick(cols):pick(BL),big,b:0,fy:GY+2+rnd()*54});
   }
   for(let i=0;i<46;i++)gsplat(cx+(rnd()-.5)*40,cy+(rnd()-.5)*30,1+rnd()*3);
-  {const fc=[CH.h,CH.b,CH.s,CH.p,CH.w,'#f4ecd2'];for(let i=0;i<60;i++){const a=rnd()*Math.PI*2,sp=40+rnd()*190;G.p.push({x:cx+(rnd()-.5)*8,y:cy+(rnd()-.5)*6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,s:1,c:pick(fc),big:false,b:0,fy:GY+4+rnd()*50,fe:true,ph:rnd()*6})}}
+  {const fc=[CH.h,CH.b,CH.s,CH.p,CH.w,'#f4ecd2'];for(let i=0;i<110;i++){const a=rnd()*Math.PI*2,sp=40+rnd()*230;G.p.push({x:cx+(rnd()-.5)*8,y:cy+(rnd()-.5)*6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,s:1,c:pick(fc),big:false,b:0,fy:GY+4+rnd()*50,fe:true,ph:rnd()*6})}}
   splatSound();
 }
 function goreStep(dt){
@@ -726,7 +726,7 @@ function goreStep(dt){
   G.t+=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt);
   const keep=[];
   for(const q of G.p){
-    if(q.fe){q.vy=Math.min(q.vy+70*dt,45);q.vx*=1-1.8*dt;q.x+=q.vx*dt+Math.sin(G.t*9+q.ph)*14*dt;q.y+=q.vy*dt;if(q.x<2||q.x>318||q.y<0)continue;if(q.y>=q.fy){const fl=((q.ph*3)|0)%2;GX.fillStyle=q.c;GX.fillRect(Math.round(q.x),Math.round(q.y),fl?3:1,fl?1:3);continue}keep.push(q);continue}
+    if(q.fe){q.vy=Math.min(q.vy+70*dt,45);q.vx*=1-1.8*dt;q.x+=q.vx*dt+Math.sin(G.t*9+q.ph)*14*dt;q.y+=q.vy*dt;if(q.x<2||q.x>318||q.y<0)continue;if(q.y>=q.fy){const fl=((q.ph*3)|0)%2,w=fl?5:2,h=fl?2:5,x=Math.round(q.x),y=Math.round(q.y);GX.fillStyle='#1a0408';GX.fillRect(x-1,y-1,w+2,h+2);GX.fillStyle=q.c;GX.fillRect(x,y,w,h);GX.fillStyle='#ffffffaa';GX.fillRect(x,y,1,1);continue}keep.push(q);continue}
     q.vy+=480*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
     if(q.x<=1||q.x>=319){const x=q.x<=1?1:319;gsplat(x,q.y,q.big?3+rnd()*3:1+rnd()*2);if(rnd()<(q.big?.7:.14))drip(x<10?x+rnd()*3:x-rnd()*3-1,q.y,q.big);continue}
     if(q.y<=0){gsplat(q.x,1,q.big?3:1.5);continue}
@@ -947,7 +947,7 @@ function draw(t){
   if(L&&L.lanes&&L.sty==='lanes'&&S.state!=='clear')laneCursor(t);
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   if(G.has)X.drawImage(G.c,0,0);
-  for(const q of G.p){if(q.fe){const fl=((G.t*7+q.ph)|0)%2;R(q.x,q.y,fl?3:1,fl?1:3,q.c)}else R(q.x,q.y,q.s,q.s,q.c)}
+  for(const q of G.p){if(q.fe){const fl=((G.t*7+q.ph)|0)%2,w=fl?5:2,h=fl?2:5;R(q.x-1,q.y-1,w+2,h+2,'#1a0408');R(q.x,q.y,w,h,q.c);R(q.x,q.y,1,1,'#ffffffaa')}else R(q.x,q.y,q.s,q.s,q.c)}
   if(G.flash>0){X.globalAlpha=G.flash/.18*.55;R(0,0,320,200,'#ff0000');X.globalAlpha=1}
   if(celOn)celFront();
   melPanel();
@@ -1065,9 +1065,7 @@ async function rgStart(){
 (function(){
   const SL=[['style'],['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};let tsec=false;
   SL.forEach(r=>{
-    if(r[0]==='style'){const h=document.createElement('h2');h.textContent='Music Off Style';const w=document.createElement('div');w.className='row';w.id='gk';
-      [['flap','Rings'],['stones','Pads']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.style=o[0];lsSet('pr.style',o[0]);updBest();sync()};w.appendChild(bt)});
-      const n=document.createElement('p');n.className='nt';n.textContent='Used when Music Mode is off.';box.appendChild(h);box.appendChild(w);box.appendChild(n);return}
+    if(r[0]==='style')return;
     if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi Voices'],['off','Tones']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
       const h=document.createElement('h2');h.textContent='Sound Style';box.appendChild(h);box.appendChild(w);return}
     if(r[0]==='h'){if(r[1]==='Tone')tsec=true;const h=document.createElement('h2');h.textContent=r[1];if(tsec)h.className='tsec';box.appendChild(h);return}
