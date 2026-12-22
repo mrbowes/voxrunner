@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Hummingbird</title>
+<title>Vox Jumper</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#050a14">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hummingbird"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vox Jumper"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/favicon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
-<h1>HUMMINGBIRD</h1>
+<h1>VOX JUMPER</h1>
 <div class="pn">
 <p id="vh">What's your vocal range? <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.64</div>
+<p id="err"></p><div id="ver">v0.65</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -348,7 +348,7 @@ function fail(b){
   tone(220,.25,'sawtooth',.2);setTimeout(()=>tone(165,.4,'sawtooth',.2),200);
   const L=S.lv,id=bid(),bb=best(id),isNew=S.score>bb.score;
   if(isNew)lsSet(bestKey(id),JSON.stringify({score:S.score,level:S.level}));
-  const tg=L.lanes?(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName():'',what=L.lanes?(L.sty==='flap'?'The ring was at '+tg+'. Sing higher or lower to fly through it.':L.sty==='stones'?'The next pad was '+tg+'. Sing its note to fly onto it.':'The open line was '+tg+'. Sing a line\'s note to hop onto it.'):L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
+  const tg=L.lanes?(S.opera==='on'?syl(b.sem[0]).toUpperCase()+' = ':'')+nn(L.root+b.sem[0])+' in '+keyName():'',what=L.lanes?(L.sty==='flap'?'The ring was at '+tg+'. Sing higher or lower to leap through it.':L.sty==='stones'?'The next pad was '+tg+'. Sing its note to jump onto it.':'The open line was '+tg+'. Sing a line\'s note to hop onto it.'):L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
     :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName()+'.';
   const card=()=>{showMsg('Bummer, try again?',what+' Final score '+S.score+', level '+S.level+(isNew?'. New high score!':' (best '+bb.score+').'),'Try again');
     $('msg').classList.toggle('gore',S.bloody==='on');$('mx').textContent='';if(S.score>0)postScore(id)};
@@ -462,7 +462,7 @@ function runLanes(t,dt){
   else if(mi>=0){
     S.miss=0;S.dropT=0;
     if(S.hl===mi)S.hold+=dt;else{S.hl=mi;S.hold=dt}
-    if(S.hold>=HOLD){S.lane=mi;S.hop=performance.now()/1000;S.hold=0;S.hl=-2}
+    if(S.hold>=HOLD){const dl=Math.abs(mi-S.lane);S.lane=mi;S.hop=performance.now()/1000;S.hold=0;S.hl=-2;if(dl>=2)bigJump()}
   }else{
     S.hold=Math.max(0,S.hold-dt*3);S.miss+=dt;
     if(S.miss>GRACE[S.diff]&&S.lane>=0){S.dropT+=dt;if(S.dropT>=.28){S.dropT=0;S.lane--;S.hop=performance.now()/1000}}
@@ -808,13 +808,37 @@ function gate(b,x,t){
 }
 function noteCol(L){if(S.m==null)return '#ffd35e';let b=null,bd=1.2;L.lanes.forEach((sm,i)=>{const d=Math.abs(S.m-(L.root+sm));if(d<bd){bd=d;b=L.col[i]}});return b||'#9ff7ee'}
 function liveY(L){return Math.max(L.ly[L.ly.length-1]-6,Math.min(GY,L.yb-(S.mv-L.root-L.smin)*L.ky))}
-function jetpack(L,top,t){
-  const on=S.state==='run'&&(S.m!=null||t-S.lastV<.15);S.th=(S.th||0)+((on?1:0)-(S.th||0))*.3;
-  R(RX-3,top+5,3,5,'#8a95ad');R(RX-3,top+5,3,1,'#c7d0e4');R(RX-3,top+7,3,1,PAL.w);R(RX-2,top+10,2,1,'#444a5c');
-  if(S.state!=='run'&&S.state!=='fail')return;
-  const col=noteCol(L),len=Math.round(1+S.th*(5+rnd()*3));
-  for(let k=0;k<len;k++){const w=k<len*.4?2:1,c=k<2?'#ffffff':k<len*.65?col:'#ff8a3d';R(RX-2,top+11+k,w,1,c)}
-  if(S.th<.4&&rnd()<.3)R(RX-3+((rnd()*3)|0),top+11+((rnd()*4)|0),1,1,'#ff8a3d')
+const SAY=['BOING!','WHEE!','YAHOO!','BOOYAH!','HI-YA!'];
+function bigJump(){const t=performance.now()/1000;S.flipT=t;S.say={t,s:SAY[(Math.random()*SAY.length)|0]}}
+/* Vox Jumper: a rubber-band hero. Stretches going up, flails coming down, squashes on landing, backflips on big leaps */
+function jmpRows(l,r,legs){
+  const rows=TOP.map(x=>x.split(''));
+  for(const[c,j]of[[0,7],[7,7],[0,8],[7,8]])rows[j][c]='.';
+  for(const[c,m]of[[0,l],[7,r]])if(m)for(let j=2;j<=6;j++)rows[j][c]='s';else{rows[7][c]='s';rows[8][c]='s'}
+  return rows.map(x=>x.join('')).concat(legs)
+}
+const LK=[['..pp......','.p..p.....','ww..pw....'],['..pp......','...p.p....','..w..ww...'],['.pppp.....','.pwwp.....','..........']];
+function jumper(L,t){
+  const feet=GY-S.jy,dt=Math.max(.001,t-(S.pt2||t));
+  let vy=((feet-(S.pf==null?feet:S.pf))/dt);vy=Math.max(-600,Math.min(600,vy));
+  const pv=S.vy||0;S.vy=pv*.6+vy*.4;S.pf=feet;S.pt2=t;
+  if(pv>50&&S.vy<20&&S.state==='run')S.sqt=t;
+  if(S.vy<-150&&t-(S.flipT||-9)>1.4&&S.state==='run'&&L.sty==='flap')bigJump();
+  const up=S.vy<-30,dn=S.vy>30,ph=Math.floor(t*(dn?14:up?8:4))%2;
+  let l,r,legs;
+  if(up){l=r=true;legs=LK[2]}
+  else if(dn){l=ph;r=!ph;legs=LK[ph]}
+  else{l=ph;r=!ph;legs=ph?LEGB:LEGA}
+  const rows=jmpRows(l,r,legs);
+  let sx=1,sy=1,rot=0;
+  if(up){sx=.86;sy=1.2}else if(dn){sx=.92;sy=1.1}
+  const sq=t-(S.sqt||-9);if(sq<.2){const k=1-sq/.2;sx=1+.3*k;sy=1-.28*k}
+  const fp=(t-(S.flipT||-9))/.45;if(fp>=0&&fp<1)rot=-Math.PI*2*(fp<.5?2*fp*fp:1-2*(1-fp)*(1-fp));
+  if(S.state==='run'&&S.th===undefined)S.th=0;
+  if(up){for(let i=0;i<3;i++){X.globalAlpha=.5;R(RX+1+i*3,feet+2+((t*40+i*5)%5),1,4,'#fff')}X.globalAlpha=1}
+  X.save();X.translate(RX+5,feet-7);X.rotate(rot);X.translate(0,7);X.scale(sx,sy);spr(rows,-5,-14);X.restore();
+  const sa=S.say?t-S.say.t:9;
+  if(sa<.7){const y=feet-26-sa*18,x=RX+5+Math.sin(sa*22)*2;txt(S.say.s,x+1,y+1,8,'#000','center');txt(S.say.s,x,y,8,'#ffd319','center')}
 }
 function ribbon(L,t){
   const r=S.rib||(S.rib=[]);
@@ -904,7 +928,7 @@ function draw(t){
   const cr=S.cr,fl=FLY(L)&&S.state!=='clear',legs=!fl&&Math.floor(sc/6)%2&&S.state==='run'?LEGB:LEGA;
   if(FLY(L)&&S.state!=='clear')ribbon(L,t);
   const rows=cr?topRows().concat(['.wwwwwww..']):topRows().concat(legs);
-  if(!G.dead){spr(rows,RX,GY-rows.length-S.jy);if(fl)jetpack(L,GY-rows.length-S.jy,t)}
+  if(!G.dead){if(fl)jumper(L,t);else spr(rows,RX,GY-rows.length-S.jy)}
   if(L&&L.lanes&&L.sty==='lanes'&&S.state!=='clear')laneCursor(t);
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   if(G.has)X.drawImage(G.c,0,0);
@@ -1055,7 +1079,7 @@ const startRun=async()=>{
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   S.level=1;S.key=null;S.score=0;$('how').classList.add('hide');begin(false);
 };
-const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Your jetpack runs on your voice! Sing the note of the next <b>landing pad</b> to fly onto it.</p>\n<p>Higher notes, higher pads. Go quiet and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your jetpack runs on your voice: sing higher to fly up, lower to sink.</p>\n<p>Fly through the <b>ring</b> in each barrier!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
+const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Your voice makes the jumper leap! Sing the note of the next <b>landing pad</b> to jump onto it.</p>\n<p>Higher notes, higher pads. Go quiet and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your voice makes the jumper leap: sing higher to jump up, lower to drop.</p>\n<p>Leap through the <b>ring</b> in each barrier!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
 $('go').onclick=()=>{
   const zl=S.music==='off'?S.style:null;S.ik=zl?'pr.introL_'+zl:'pr.intro';
   if(lsGet(S.ik)){startRun();return}
