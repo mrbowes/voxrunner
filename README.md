@@ -29,7 +29,7 @@ Levels get more barriers, longer melodies and wider intervals as you progress.
 
 Every level picks a random 80s-flavored environment, never the same one twice in a row, each with its own sky, scenery, weather, flying things and obstacles: Neon Rain City, Samurai Dusk, Desert Temple, Machine Wasteland, Glow Rainforest, Frosty Village and Dead City.
 
-Turn **Overkill** on in the settings and a miss makes the hummingbird explode into blood and a cloud of drifting feathers that soaks the sides of the screen. It is off by default.
+Turn **Overkill** on in the settings and a miss makes the hummingbird explode into a shower of blood that soaks the sides of the screen. It is off by default.
 
 Turn **Do-Re-Mi** on for a robot opera singer: the root note and the melody prompts are sung as solfege words (Do, Re, Mi, Fa, Sol, La, Ti), and the lyric is shown on screen. (The Grand Opera house is one of the random level backgrounds.) It uses the same leaderboards as normal play.
 

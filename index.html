@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.73</div><button id="upd" class="hide" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#ffb347;color:#0a1020;border:2px solid #fff;padding:8px 12px;font:inherit;font-size:.75em;box-shadow:0 0 12px #ff2e97">New version ready. Tap to update</button>
+<p id="err"></p><div id="ver">v0.74</div><button id="upd" class="hide" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#ffb347;color:#0a1020;border:2px solid #fff;padding:8px 12px;font:inherit;font-size:.75em;box-shadow:0 0 12px #ff2e97">New version ready. Tap to update</button>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -738,16 +738,6 @@ function splatSound(){
     s.connect(f).connect(g).connect(OUT);s.start(t+d)});
   tone(70,.35,'sawtooth',.25);
 }
-const FEA={};
-function mixc(a,c,t){const q=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=q(a),B=q(c);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-function featherSpr(c){if(FEA[c])return FEA[c];const cv=document.createElement('canvas');cv.width=23;cv.height=11;const g=cv.getContext('2d'),
-  sh=['..........ccc......','.......ccccccc.....','....cccccccccccc...','qqqqqqqqqqqqqqqqqq.','.....ccccccccccc...','........ccccccc....','..........ccc......'],ox=2,oy=2,on=new Set();
-  sh.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')on.add((i+ox)+','+(j+oy))});
-  g.fillStyle='#1a0408';on.forEach(k=>{const[x,y]=k.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)g.fillRect(x+a,y+b,1,1)});
-  const lo=mixc(c,'#000000',.3),hi=mixc(c,'#ffffff',.35);
-  sh.forEach((r,j)=>{for(let i=0;i<r.length;i++){if(r[i]==='.')continue;let col=r[i]==='q'?'#f4ecd2':j>3?lo:c;if(r[i]==='c'&&(i+j)%4===0&&i>5)col=j>3?c:hi;g.fillStyle=col;g.fillRect(i+ox,j+oy,1,1)}});
-  return FEA[c]=cv}
-function featherAt(ctx,q,x,y,ang,sq){ctx.imageSmoothingEnabled=false;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(ang);ctx.scale(1,sq);ctx.drawImage(featherSpr(q.c),-10,-5);ctx.restore()}
 function goreClear(){G.p=[];G.dr=[];G.on=false;G.has=false;G.dead=false;G.shake=0;G.flash=0;GX.clearRect(0,0,320,200)}
 function goreStart(){
   goreClear();G.on=G.has=G.dead=true;G.t=0;G.shake=.5;G.flash=.18;
@@ -757,7 +747,6 @@ function goreStart(){
     G.p.push({x:cx+(rnd()-.5)*6,y:cy+(rnd()-.5)*10,vx:Math.cos(a)*sp*1.15,vy:Math.sin(a)*sp-130,s:big?2+(rnd()*3|0):1,c:big?pick(cols):pick(BL),big,b:0,fy:GY+2+rnd()*54});
   }
   for(let i=0;i<46;i++)gsplat(cx+(rnd()-.5)*40,cy+(rnd()-.5)*30,1+rnd()*3);
-  {const fc=[CH.h,CH.b,CH.s,CH.p,CH.w,'#f4ecd2'];for(let i=0;i<110;i++){const a=rnd()*Math.PI*2,sp=40+rnd()*230;G.p.push({x:cx+(rnd()-.5)*8,y:cy+(rnd()-.5)*6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,s:1,c:pick(fc),big:false,b:0,fy:GY+4+rnd()*50,fe:true,ph:rnd()*6})}}
   splatSound();
 }
 function goreStep(dt){
@@ -765,7 +754,6 @@ function goreStep(dt){
   G.t+=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt);
   const keep=[];
   for(const q of G.p){
-    if(q.fe){q.vy=Math.min(q.vy+70*dt,45);q.vx*=1-1.8*dt;q.x+=q.vx*dt+Math.sin(G.t*9+q.ph)*14*dt;q.y+=q.vy*dt;if(q.x<2||q.x>318||q.y<0)continue;if(q.y>=q.fy){featherAt(GX,q,q.x,q.y,q.ph*5,.8);continue}keep.push(q);continue}
     q.vy+=480*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
     if(q.x<=1||q.x>=319){const x=q.x<=1?1:319;gsplat(x,q.y,q.big?3+rnd()*3:1+rnd()*2);if(rnd()<(q.big?.7:.14))drip(x<10?x+rnd()*3:x-rnd()*3-1,q.y,q.big);continue}
     if(q.y<=0){gsplat(q.x,1,q.big?3:1.5);continue}
@@ -986,7 +974,7 @@ function draw(t){
   if(L&&L.lanes&&L.sty==='lanes'&&S.state!=='clear')laneCursor(t);
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   if(G.has)X.drawImage(G.c,0,0);
-  for(const q of G.p){if(q.fe){featherAt(X,q,q.x,q.y,1.2+Math.sin(G.t*5+q.ph)*.9,.45+.55*Math.abs(Math.cos(G.t*4+q.ph)))}else R(q.x,q.y,q.s,q.s,q.c)}
+  for(const q of G.p)R(q.x,q.y,q.s,q.s,q.c);
   if(G.flash>0){X.globalAlpha=G.flash/.18*.55;R(0,0,320,200,'#ff0000');X.globalAlpha=1}
   if(celOn)celFront();
   melPanel();
