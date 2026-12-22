@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.63</div>
+<p id="err"></p><div id="ver">v0.64</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -115,8 +115,8 @@ const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
 const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.sing')==='tone'?'off':'on'}catch(e){return'on'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf,OUT,REV;
-const STY={lanes:'Ziplines',stones:'Landing Pads',flap:'Flying Rings'},isLoc=id=>/-(lanes|stones|flap)(-fast)?$/.test(id);
-S.style=(()=>{try{const v=localStorage.getItem('pr.style');return STY[v]?v:'classic'}catch(e){return'classic'}})();
+const STY={stones:'Landing Pads',flap:'Flying Rings'},isLoc=id=>/-(lanes|stones|flap)(-fast)?$/.test(id);
+S.style=(()=>{try{const v=localStorage.getItem('pr.style');return STY[v]?v:'flap'}catch(e){return'flap'}})();
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
 const nn=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
@@ -310,7 +310,7 @@ function build(){
     bs.push({t:t0+i*sp,sq,sem:sq.map(semisOf),k,kind:Math.floor(Math.random()*3),cleared:false,w:k>0?14:22});
   }
   S.lv={pc,mode,root,bs,mel,theme:th,end:t0+(n-1)*sp+2};
-  if(S.style!=='classic'&&!mel)buildLanes(S.lv,D,L,V);
+  if(!mel)buildLanes(S.lv,D,L,V);
 }
 /* LANE styles (prototypes): Ziplines, Stepping Stones, Flappy Windows. Every gate has one target note = one lane height */
 const DC=['#ff2e97','#ffb347','#ffd319','#9bff6a','#3df2e0','#5aa0ff','#b980ff'];
@@ -368,7 +368,7 @@ const bestKey=b=>'pr.best.'+b+'.'+playerName().toLowerCase();
 const mine={};
 const best=b=>{let l;try{l=JSON.parse(lsGet(bestKey(b)))||{score:0,level:0}}catch(e){l={score:0,level:0}}const o=mine[b+'.'+playerName().toLowerCase()];return o&&o.score>l.score?o:l};
 const bid=()=>S.diff+'-'+(S.lv&&S.lv.mel?'music':S.lv&&S.lv.lanes?S.lv.sty:'solo')+(S.fast==='on'?'-fast':'');
-const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':S.style!=='classic'?S.style:'solo')+(S.fast==='on'?'-fast':'');
+const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':S.style)+(S.fast==='on'?'-fast':'');
 const sync=()=>{S.score=S.base+S.lvScore};
 function award(b,frac){
   const i=S.lv.bs.indexOf(b),mult=1+.1*Math.min(i,5);
@@ -1020,9 +1020,9 @@ async function rgStart(){
 (function(){
   const SL=[['style'],['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};let tsec=false;
   SL.forEach(r=>{
-    if(r[0]==='style'){const h=document.createElement('h2');h.textContent='Game Style';const w=document.createElement('div');w.className='row';w.id='gk';
-      [['classic','Classic'],['lanes','Ziplines'],['stones','Pads'],['flap','Rings']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.style=o[0];lsSet('pr.style',o[0]);if(o[0]!=='classic'&&S.music==='on')$('mu').querySelector('button').click();updBest();sync()};w.appendChild(bt)});
-      const n=document.createElement('p');n.className='nt';n.textContent='Prototype styles play with Music Mode off.';box.appendChild(h);box.appendChild(w);box.appendChild(n);return}
+    if(r[0]==='style'){const h=document.createElement('h2');h.textContent='Music Off Style';const w=document.createElement('div');w.className='row';w.id='gk';
+      [['flap','Rings'],['stones','Pads']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.style=o[0];lsSet('pr.style',o[0]);updBest();sync()};w.appendChild(bt)});
+      const n=document.createElement('p');n.className='nt';n.textContent='Used when Music Mode is off.';box.appendChild(h);box.appendChild(w);box.appendChild(n);return}
     if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi Voices'],['off','Tones']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
       const h=document.createElement('h2');h.textContent='Sound Style';box.appendChild(h);box.appendChild(w);return}
     if(r[0]==='h'){if(r[1]==='Tone')tsec=true;const h=document.createElement('h2');h.textContent=r[1];if(tsec)h.className='tsec';box.appendChild(h);return}
@@ -1057,7 +1057,7 @@ const startRun=async()=>{
 };
 const HW0=$('hw').innerHTML,HWS={lanes:'<p>Sing the note of a cable to ride it.</p>\n<p>Hop to the <b>open line</b> to get through each gate!</p>\n<p><b>Sing loud, sing proud!</b></p>',stones:'<p>Your jetpack runs on your voice! Sing the note of the next <b>landing pad</b> to fly onto it.</p>\n<p>Higher notes, higher pads. Go quiet and you fall!</p>\n<p><b>Sing loud, sing proud!</b></p>',flap:'<p>Your jetpack runs on your voice: sing higher to fly up, lower to sink.</p>\n<p>Fly through the <b>ring</b> in each barrier!</p>\n<p><b>Sing loud, sing proud!</b></p>'};
 $('go').onclick=()=>{
-  const zl=S.style!=='classic'&&S.music==='off'?S.style:null;S.ik=zl?(zl==='lanes'?'pr.introL':'pr.introL_'+zl):'pr.intro';
+  const zl=S.music==='off'?S.style:null;S.ik=zl?'pr.introL_'+zl:'pr.intro';
   if(lsGet(S.ik)){startRun();return}
   $('hw').innerHTML=zl?HWS[zl]:HW0;
   $('hc').checked=false;$('err').textContent='';$('menu').classList.add('hide');$('how').classList.remove('hide');
