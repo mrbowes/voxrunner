@@ -1,5 +1,5 @@
 // Vox Runner service worker: works offline and picks up updates on the next load.
-const V = 'pitch-runner-v72';
+const V = 'pitch-runner-v73';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 
@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'vj-samples').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
@@ -16,6 +16,10 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== location.origin && !HOSTS.includes(u.hostname)) return; // leave Firebase API calls alone
+  if (u.pathname.includes('/samples/')) { // instrument samples never change: cache first, in a cache that survives releases
+    e.respondWith(caches.open('vj-samples').then(c => c.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
+    return;
+  }
   if (r.mode === 'navigate') { // pages: newest copy when online, cached copy when not
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); return res; })
       .catch(() => caches.match('index.html')));

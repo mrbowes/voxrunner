@@ -47,6 +47,14 @@ Each gate is a glowing ring at the height of one note, a scale step away from th
 
 Your wings buzz faster and louder as you sing, the nose tips up when you climb and down when you dive, and big leaps trigger a backflip. Tap the hummingbird on the menu to reroll its colors (Emerald, Rufous, Sapphire and Fiery palettes, plus hue shifts).
 
+## Sounds
+
+- **Do-Re-Mi Voices** (default) is a built-in formant synthesizer that sings the solfege syllables. Vibrato, vowel shape, choir, reverb and volume are adjustable in Settings.
+- **Tones** plays the prompt notes on real instrument recordings: Piano, Marimba, Flute, Harp and a human Choir ("ahh"), plus a synthesized Songbird whistle and a few simple synth tones. Pick one under Settings, Sound Style, Tones.
+- The instrument samples live in `samples/` (21 notes per instrument, three semitones apart, pitch-shifted in between). They load on demand and are cached on the device so they work offline after first use.
+
+Instrument samples are from the FluidR3 GM soundfont by Frank Wen, converted by the [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) project, and used under the [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/) license.
+
 ## Install it as an app
 
 The game is a progressive web app, so it installs from the browser and works offline after the first visit:

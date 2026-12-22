@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.70</div>
+<p id="err"></p><div id="ver">v0.71</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -190,7 +190,7 @@ function tone(f,d,type,v){
 }
 const DEG=['do','re','mi','fa','sol','la','ti'];
 const VOW={o:[500,880,2600],e:[560,1850,2600],i:[300,2250,3000],a:[800,1250,2600]},SYL={do:'d,o',re:'r,e',mi:'m,i',fa:'f,a',sol:'s,o,l',la:'l,a',ti:'t,i'},LOC={d:[250,1700],r:[420,1300],m:[250,1000],l:[380,1050]},VK=5.5;
-const SDEF={vib:.2,bri:.05,brt:.1,con:0,shp:-.5,cho:.05,rev:.1,vol:.35,inst:'triangle',tvol:.5};
+const SDEF={vib:.2,bri:.05,brt:.1,con:0,shp:-.5,cho:.05,rev:.1,vol:.35,inst:'piano',tvol:.5};
 const SND=Object.assign({},SDEF,(()=>{try{return JSON.parse(localStorage.getItem('pr.snd'))||{}}catch(e){return{}}})());
 SND.con=0;SND.brt=.1;SND.bri=.05;/* fixed, no longer adjustable */
 function sndSave(){try{localStorage.setItem('pr.snd',JSON.stringify(SND))}catch(e){}}
@@ -218,9 +218,38 @@ function sing(f,d,key,v){
   const nz=(hp,dur,vol)=>{const n=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();n.loop=true;h.type='highpass';h.frequency.value=hp;g.gain.setValueAtTime(vol*cs,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(h);h.connect(g);g.connect(OUT);n.start(t);n.stop(t+dur+.02)};
   if(c==='d')nz(1800,.03,v*.9);else if(c==='t')nz(3500,.05,v*.7);else if(c==='f')nz(3000,.1,v*.45);else if(c==='s')nz(5000,.11,v*.5);
 }
+/* sampled instruments (FluidR3 GM, CC BY 3.0): 21 notes per instrument, 3 semitones apart, pitch-shifted to fit */
+const SMPK={piano:{fac:2.2,sus:0},marimba:{fac:1,sus:0},flute:{fac:1.5,sus:1},harp:{fac:1.1,sus:0},choir:{fac:2,sus:1}},SMPI={};
+let DCX=null;
+function smpLoad(k){
+  if(!SMPK[k])return Promise.resolve();
+  if(SMPI[k])return SMPI[k].p;
+  const o=SMPI[k]={bufs:{},pk:{}};
+  try{DCX=DCX||new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100)}catch(e){return o.p=Promise.resolve()}
+  const jobs=[];for(let m=36;m<=96;m+=3)jobs.push(fetch('samples/'+k+'/'+m+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>{const q=DCX.decodeAudioData(b,ok,no);if(q&&q.then)q.then(ok,no)})).then(buf=>{const d=buf.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}o.bufs[m]=buf;o.pk[m]=pk||1}).catch(()=>{}));
+  return o.p=Promise.all(jobs).then(()=>{if(!Object.keys(o.bufs).length)delete SMPI[k]});
+}
+function smpPlay(k,f,d,v){
+  const o=SMPI[k];if(!o||!ac)return false;
+  const m=69+12*Math.log2(f/440);let b=null,bd=99;for(const q in o.bufs){const x=Math.abs(m-q);if(x<bd){bd=x;b=+q}}
+  if(b==null)return false;
+  const t=ac.currentTime,sp=SMPK[k],s=ac.createBufferSource(),g=ac.createGain(),end=t+d+(sp.sus?.12:.4);
+  s.buffer=o.bufs[b];s.playbackRate.value=Math.pow(2,(m-b)/12);
+  const pk=v*sp.fac*.9/o.pk[b];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.006);g.gain.setValueAtTime(pk,t+d);g.gain.linearRampToValueAtTime(0,end);
+  s.connect(g);g.connect(OUT);s.start(t);s.stop(end+.05);return true}
+/* songbird: a clear whistle with a little upward chirp, a fast warble and a lift at the end */
+function birdTone(f,d,v){
+  if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),h=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),hg=ac.createGain();
+  o.type='sine';h.type='sine';h.frequency.value=f*2;hg.gain.value=.14;
+  o.frequency.setValueAtTime(f*.88,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);o.frequency.setValueAtTime(f,t+Math.max(.06,d-.09));o.frequency.exponentialRampToValueAtTime(f*1.035,t+d);
+  lf.frequency.value=26;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.011,t+.12);lf.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.8,t+.012);g.gain.setValueAtTime(v*.8,t+d-.07);g.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(g);h.connect(hg);hg.connect(g);g.connect(OUT);[o,h,lf].forEach(x=>{x.start(t);x.stop(t+d+.05)})}
 /* plain prompt tone in a selectable instrument */
 function inst(f,d,v){
   const ty=SND.inst;v*=2*SND.tvol;
+  if(ty==='bird')return birdTone(f,d,v);
+  if(SMPK[ty]){if(SMPI[ty]&&smpPlay(ty,f,d,v))return;smpLoad(ty);return tone(f,d,'triangle',v)}
   if(ty==='triangle'||ty==='sine'||ty==='square')return tone(f,d,ty,ty==='square'?v*.5:v);
   if(!ac)return;const t=ac.currentTime,P={organ:[[1,1],[2,.5],[3,.3],[4,.2]],flute:[[1,1],[2,.15],[3,.06]],bell:[[1,1],[2.76,.5],[5.4,.3],[8.93,.15]]}[ty]||[[1,1]],tot=P.reduce((a,x)=>a+x[1],0),g=ac.createGain();
   if(ty==='bell'){g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d*2,1))}
@@ -1072,24 +1101,26 @@ async function rgStart(){
 }
 /* Sound panel */
 (function(){
-  const SL=[['style'],['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};let tsec=false;
+  const SL=[['style'],['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};let tsec=false,vsec=false;
   SL.forEach(r=>{
     if(r[0]==='style')return;
     if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi Voices'],['off','Tones']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
       const h=document.createElement('h2');h.textContent='Sound Style';box.appendChild(h);box.appendChild(w);return}
-    if(r[0]==='h'){if(r[1]==='Tone')tsec=true;const h=document.createElement('h2');h.textContent=r[1];if(tsec)h.className='tsec';box.appendChild(h);return}
-    const row=document.createElement('label');row.className='sr'+(tsec?' tsec':'');
-    if(r[0]==='sel'){row.innerHTML='<span>Instrument</span>';const se=document.createElement('select');[['triangle','Soft (default)'],['sine','Pure'],['square','Retro'],['flute','Flute'],['organ','Organ'],['bell','Bell']].forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];se.appendChild(op)});
-      se.onchange=()=>{SND.inst=se.value;sndSave()};ctl.inst=se;row.appendChild(se)}
+    if(r[0]==='h'){if(r[1]==='Tone'){tsec=true;vsec=false}else vsec=true;const h=document.createElement('h2');h.textContent=r[1];if(tsec)h.className='tsec';else if(vsec)h.className='vsec';box.appendChild(h);return}
+    const row=document.createElement('label');row.className='sr'+(tsec?' tsec':vsec?' vsec':'');
+    if(r[0]==='sel'){row.innerHTML='<span>Instrument</span>';const se=document.createElement('select');[['piano','Piano'],['marimba','Marimba'],['flute','Flute'],['harp','Harp'],['choir','Choir (human voice)'],['bird','Songbird'],['triangle','Soft synth'],['sine','Pure'],['square','Retro'],['organ','Organ'],['bell','Bell']].forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];se.appendChild(op)});
+      se.onchange=()=>{SND.inst=se.value;sndSave();smpLoad(se.value)};ctl.inst=se;row.appendChild(se)}
     else{const sp=document.createElement('span');sp.textContent=r[1];const inp=document.createElement('input');inp.type='range';inp.min=r[4]===-1?-1:0;inp.max=1;inp.step=.05;
       inp.oninput=()=>{SND[r[0]]=+inp.value;sndSave()};ctl[r[0]]=inp;row.appendChild(sp);row.appendChild(inp)}
     box.appendChild(row)});
-  const sync=()=>{for(const k in ctl)ctl[k].value=SND[k];box.querySelectorAll('#pk button').forEach(x=>x.classList.toggle('on',x.dataset.o===S.opera));box.querySelectorAll('#gk button').forEach(x=>x.classList.toggle('on',x.dataset.o===S.style));const tn=S.opera!=='on';box.querySelectorAll('.tsec').forEach(x=>x.style.display=tn?'':'none');$('sv').style.display=tn?'none':'';$('st').style.display=tn?'':'none'};sync();
+  {const cr=document.createElement('p');cr.className='nt tsec';cr.style.fontSize='.6em';cr.textContent='Instrument samples: FluidR3 GM by Frank Wen (CC BY 3.0)';box.appendChild(cr)}
+  const sync=()=>{for(const k in ctl)ctl[k].value=SND[k];box.querySelectorAll('#pk button').forEach(x=>x.classList.toggle('on',x.dataset.o===S.opera));box.querySelectorAll('#gk button').forEach(x=>x.classList.toggle('on',x.dataset.o===S.style));const tn=S.opera!=='on';box.querySelectorAll('.tsec').forEach(x=>x.style.display=tn?'':'none');box.querySelectorAll('.vsec').forEach(x=>x.style.display=tn?'none':'');$('sv').style.display=tn?'none':'';$('st').style.display=tn?'':'none'};sync();
   const base=()=>{const m=VOICES[S.voice]||VOICES.baritone;return m.lo+19};
   const prev=async kind=>{try{await initAudio()}catch(e){}
     if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();buildOut()}
     if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700);
     const sc=[0,2,4,5,7,9,11,12],nm=['do','re','mi','fa','sol','la','ti','do'];
+    if(kind!=='v')await tmo(smpLoad(SND.inst),3000);
     sc.forEach((st,i)=>setTimeout(()=>{const f=fq(base()+st);kind==='v'?sing(f,.42,nm[i],.3):inst(f,.42,.3)},i*480))};
   $('snb').onclick=()=>{sync();$('menu').classList.add('hide');$('sn').classList.remove('hide')};
   $('sd').onclick=()=>{$('sn').classList.add('hide');$('menu').classList.remove('hide')};
@@ -1100,10 +1131,12 @@ $('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('
 $('rgk').onclick=rgStart;
 $('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
 $('rgu').onclick=()=>{const b=document.querySelector('#vc button[data-v="'+RG.pick+'"]');if(b)b.click();$('rgc').onclick()};
+if(S.opera!=='on')smpLoad(SND.inst);
 const startRun=async()=>{
   $('err').textContent='';
   try{await initAudio();if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700)}
   catch(e){$('err').textContent='Mic error ('+(e&&e.name||'unknown')+'): '+(e&&e.name==='NotAllowedError'?'access was denied. Allow the mic in your browser, or download the file and open it locally.':e&&e.name==='NotFoundError'?'no microphone was found.':'could not start the mic.');return}
+  if(S.opera!=='on')await tmo(smpLoad(SND.inst),2500);
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   S.level=1;S.key=null;S.score=0;$('how').classList.add('hide');begin(false);
 };
