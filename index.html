@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.71</div>
+<p id="err"></p><div id="ver">v0.73</div><button id="upd" class="hide" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#ffb347;color:#0a1020;border:2px solid #fff;padding:8px 12px;font:inherit;font-size:.75em;box-shadow:0 0 12px #ff2e97">New version ready. Tap to update</button>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -739,14 +739,15 @@ function splatSound(){
   tone(70,.35,'sawtooth',.25);
 }
 const FEA={};
-function featherSpr(c){if(FEA[c])return FEA[c];const cv=document.createElement('canvas');cv.width=15;cv.height=9;const g=cv.getContext('2d'),
-  sh=['.....ccc...','...ccccccc.','qqqqqqqqqqq','...ccccccc.','.....ccc...'],ox=2,oy=2,on=new Set();
+function mixc(a,c,t){const q=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=q(a),B=q(c);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function featherSpr(c){if(FEA[c])return FEA[c];const cv=document.createElement('canvas');cv.width=23;cv.height=11;const g=cv.getContext('2d'),
+  sh=['..........ccc......','.......ccccccc.....','....cccccccccccc...','qqqqqqqqqqqqqqqqqq.','.....ccccccccccc...','........ccccccc....','..........ccc......'],ox=2,oy=2,on=new Set();
   sh.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')on.add((i+ox)+','+(j+oy))});
   g.fillStyle='#1a0408';on.forEach(k=>{const[x,y]=k.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)g.fillRect(x+a,y+b,1,1)});
-  sh.forEach((r,j)=>{for(let i=0;i<r.length;i++){if(r[i]==='.')continue;g.fillStyle=r[i]==='q'?'#f4ecd2':c;g.fillRect(i+ox,j+oy,1,1)}});
-  g.fillStyle='#ffffff44';g.fillRect(5+ox,0+oy,3,1);g.fillRect(4+ox,1+oy,5,1);
+  const lo=mixc(c,'#000000',.3),hi=mixc(c,'#ffffff',.35);
+  sh.forEach((r,j)=>{for(let i=0;i<r.length;i++){if(r[i]==='.')continue;let col=r[i]==='q'?'#f4ecd2':j>3?lo:c;if(r[i]==='c'&&(i+j)%4===0&&i>5)col=j>3?c:hi;g.fillStyle=col;g.fillRect(i+ox,j+oy,1,1)}});
   return FEA[c]=cv}
-function featherAt(ctx,q,x,y,ang,sq){ctx.imageSmoothingEnabled=false;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(ang);ctx.scale(1,sq);ctx.drawImage(featherSpr(q.c),-7,-4);ctx.restore()}
+function featherAt(ctx,q,x,y,ang,sq){ctx.imageSmoothingEnabled=false;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(ang);ctx.scale(1,sq);ctx.drawImage(featherSpr(q.c),-10,-5);ctx.restore()}
 function goreClear(){G.p=[];G.dr=[];G.on=false;G.has=false;G.dead=false;G.shake=0;G.flash=0;GX.clearRect(0,0,320,200)}
 function goreStart(){
   goreClear();G.on=G.has=G.dead=true;G.t=0;G.shake=.5;G.flash=.18;
@@ -1132,6 +1133,12 @@ $('rgk').onclick=rgStart;
 $('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
 $('rgu').onclick=()=>{const b=document.querySelector('#vc button[data-v="'+RG.pick+'"]');if(b)b.click();$('rgc').onclick()};
 if(S.opera!=='on')smpLoad(SND.inst);
+/* stale-app check: a PWA resumed from the background keeps its old code, so look for a newer release */
+const VER=$('ver').textContent;
+async function chkUpd(){try{const r=await fetch('index.html?upd='+Date.now(),{cache:'no-store'}),t=await r.text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!==VER)S.upd=true}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});setTimeout(chkUpd,4000);
+setInterval(()=>$('upd').classList.toggle('hide',!(S.upd&&!$('menu').classList.contains('hide'))),1500);
+$('upd').onclick=async()=>{try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}location.reload()};
 const startRun=async()=>{
   $('err').textContent='';
   try{await initAudio();if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700)}

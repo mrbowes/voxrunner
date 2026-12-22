@@ -1,5 +1,5 @@
 // Vox Runner service worker: works offline and picks up updates on the next load.
-const V = 'pitch-runner-v73';
+const V = 'pitch-runner-v75';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 
@@ -16,6 +16,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== location.origin && !HOSTS.includes(u.hostname)) return; // leave Firebase API calls alone
+  if (u.search.startsWith('?upd=')) return; // version check: straight to the network
   if (u.pathname.includes('/samples/')) { // instrument samples never change: cache first, in a cache that survives releases
     e.respondWith(caches.open('vj-samples').then(c => c.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
     return;
