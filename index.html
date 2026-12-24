@@ -88,7 +88,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act2"><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.75</div><button id="upd" class="hide" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#ffb347;color:#0a1020;border:2px solid #fff;padding:8px 12px;font:inherit;font-size:.75em;box-shadow:0 0 12px #ff2e97">New version ready. Tap to update</button>
+<p id="err"></p><div id="ver">v0.76</div><button id="upd" class="hide" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#ffb347;color:#0a1020;border:2px solid #fff;padding:8px 12px;font:inherit;font-size:.75em;box-shadow:0 0 12px #ff2e97">New version ready. Tap to update</button>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -113,7 +113,7 @@ const VOICES={soprano:{lo:60,hi:84,r:'C4-C6'},mezzo:{lo:57,hi:81,r:'A3-A5'},alto
 const HOLD=.125;/* seconds a note must be held to register */
 const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp:1.5}};
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
-const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.sing')==='tone'?'off':'on'}catch(e){return'on'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
+const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'off',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.sing')==='sung'?'on':'off'}catch(e){return'off'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf,OUT,REV;
 const STY={stones:'Landing Pads',flap:'Flying Rings'},isLoc=id=>/-(lanes|stones)(-fast)?$/.test(id);
 S.style='flap'; /* Pads are shelved for now; Rings is the only music-off style */
@@ -190,7 +190,7 @@ function tone(f,d,type,v){
 }
 const DEG=['do','re','mi','fa','sol','la','ti'];
 const VOW={o:[500,880,2600],e:[560,1850,2600],i:[300,2250,3000],a:[800,1250,2600]},SYL={do:'d,o',re:'r,e',mi:'m,i',fa:'f,a',sol:'s,o,l',la:'l,a',ti:'t,i'},LOC={d:[250,1700],r:[420,1300],m:[250,1000],l:[380,1050]},VK=5.5;
-const SDEF={vib:.2,bri:.05,brt:.1,con:0,shp:-.5,cho:.05,rev:.1,vol:.35,inst:'piano',tvol:.5};
+const SDEF={vib:.2,bri:.05,brt:.1,con:0,shp:-.5,cho:.05,rev:.1,vol:.35,inst:'triangle',tvol:.5};
 const SND=Object.assign({},SDEF,(()=>{try{return JSON.parse(localStorage.getItem('pr.snd'))||{}}catch(e){return{}}})());
 SND.con=0;SND.brt=.1;SND.bri=.05;/* fixed, no longer adjustable */
 function sndSave(){try{localStorage.setItem('pr.snd',JSON.stringify(SND))}catch(e){}}
